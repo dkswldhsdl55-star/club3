@@ -1,171 +1,771 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>충북대학교 동아리 소개</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>충북대 동아리 통합 플랫폼</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #f8fafc;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            background: linear-gradient(135deg, #c41230 0%, #990f25 100%);
+            padding: 0 0 60px;
+            text-align: center;
+            color: white;
+        }
+
+        /* ── Nav ── */
+        .hero-nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px 20px 0;
+        }
+
+        .hero-nav a {
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-login-nav {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .btn-login-nav:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-signup-nav {
+            background: white;
+            color: #c41230;
+        }
+
+        .btn-signup-nav:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-logout-nav {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-logout-nav:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .user-greeting {
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0.95;
+        }
+
+        /* ── Hero content ── */
+        .hero-content {
+            padding: 40px 20px 0;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 14px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            outline: none;
+        }
+
+        /* ── Main ── */
+        .main-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cat-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.15s;
+        }
+
+        .cat-btn.active {
+            background: #c41230;
+            color: white;
+            border-color: #c41230;
+        }
+
+        /* ── Club cards ── */
+        .club-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .club-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .club-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            border-color: #c41230;
+        }
+
+        .club-cat {
+            font-size: 12px;
+            font-weight: 700;
+            color: #c41230;
+            margin-bottom: 8px;
+        }
+
+        .club-name {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+
+        .club-desc {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .club-action {
+            text-align: right;
+        }
+
+        .join-btn {
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .join-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .join-btn.manage {
+            background: #c41230;
+            color: white;
+        }
+
+        .join-btn.manage:hover {
+            background: #9b0e25;
+        }
+
+        /* ── Join Modal ── */
+        .join-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 700;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .join-overlay.open {
+            display: flex;
+        }
+
+        .join-modal {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 460px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+        }
+
+        /* 버건디 헤더 */
+        .join-modal-head {
+            background: #c41230;
+            color: white;
+            padding: 22px 28px 18px;
+            position: relative;
+        }
+
+        .join-modal-head h2 {
+            font-size: 19px;
+            font-weight: 800;
+            margin: 0 0 5px;
+            color: white;
+        }
+
+        .join-modal-head .join-club-name {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.75);
+            margin: 0;
+        }
+
+        .join-modal-head .x-btn {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+
+        .join-modal-head .x-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* 폼 본문 */
+        .join-modal-body {
+            padding: 24px 28px 28px;
+        }
+
+        .join-modal-body label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .join-modal-body textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #1e293b;
+            resize: vertical;
+            min-height: 120px;
+            outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s;
+            box-sizing: border-box;
+            line-height: 1.6;
+        }
+
+        .join-modal-body textarea:focus {
+            border-color: #c41230;
+            box-shadow: 0 0 0 3px rgba(196, 18, 48, 0.1);
+        }
+
+        .join-modal-body textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .join-modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+
+        .btn-submit-join {
+            padding: 11px 24px;
+            background: #c41230;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.18s;
+        }
+
+        .btn-submit-join:hover {
+            background: #9b0e25;
+        }
+
+        .btn-submit-join:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel-join {
+            padding: 11px 18px;
+            background: white;
+            color: #374151;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn-cancel-join:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* ── 신청자 정보 읽기 전용 표시 ── */
+        .applicant-info {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .ai-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .ai-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 0.3px;
+        }
+
+        .ai-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .applicant-info-note {
+            font-size: 11px;
+            color: #94a3b8;
+            margin: -10px 0 16px;
+            text-align: right;
+        }
+
+        .intro-label-required {
+            color: #c41230;
+            font-weight: 700;
+        }
+
+        .intro-label-optional {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+    </style>
 </head>
+
 <body>
 
-<header>
-  <div class="container header-inner">
-    <div class="logo">
-      <div class="logo-mark">CB</div>
-      <div class="logo-text">
-        <strong>충북대학교 동아리</strong>
-        <span>Chungbuk National University Clubs</span>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <a href="signup.html" class="admin-btn" style="text-decoration:none;">회원가입</a>
-      <a href="dashboard.html" class="admin-btn" style="text-decoration:none;">대시보드</a>
-      <button class="admin-btn" onclick="openAdminLogin()">관리자</button>
-    </div>
-  </div>
-</header>
-
-<div class="sticky-bar">
-  <div class="container">
-    <input type="text" id="searchInput" class="search-input"
-           placeholder="동아리 이름, 소개, 소속으로 검색..."
-           oninput="filterClubs()">
-    <div class="tabs">
-      <button class="tab active" onclick="setCategory('all',this)">전체</button>
-      <button class="tab" onclick="setCategory('학술',this)">학술</button>
-      <button class="tab" onclick="setCategory('스포츠',this)">스포츠</button>
-      <button class="tab" onclick="setCategory('문화/예술',this)">문화/예술</button>
-      <button class="tab" onclick="setCategory('음악',this)">음악</button>
-      <button class="tab" onclick="setCategory('봉사',this)">봉사</button>
-      <button class="tab" onclick="setCategory('종교',this)">종교</button>
-      <button class="tab" onclick="setCategory('친목',this)">친목</button>
-    </div>
-  </div>
-</div>
-
-<main class="container main">
-  <p class="result-count" id="resultCount"></p>
-  <div class="grid" id="grid"></div>
-</main>
-
-<!-- Detail Modal -->
-<div class="overlay" id="overlayDetail" onclick="handleOverlay(event,'overlayDetail')">
-  <div class="modal">
-    <button class="x-btn" onclick="closeModal('overlayDetail')">&#x2715;</button>
-    <div id="detailBody"></div>
-  </div>
-</div>
-
-<!-- Login Modal -->
-<div class="overlay" id="overlayLogin" onclick="handleOverlay(event,'overlayLogin')">
-  <div class="modal modal-sm">
-    <button class="x-btn" onclick="closeModal('overlayLogin')">&#x2715;</button>
-    <h2 class="modal-title">관리자 로그인</h2>
-    <div class="field">
-      <label>아이디</label>
-      <input type="text" id="loginId" placeholder="아이디" autocomplete="off">
-    </div>
-    <div class="field">
-      <label>비밀번호</label>
-      <input type="password" id="loginPw" placeholder="비밀번호"
-             onkeypress="if(event.key==='Enter') doLogin()">
-    </div>
-    <p class="err-msg" id="loginErr"></p>
-    <button class="btn-primary w-full" onclick="doLogin()">로그인</button>
-  </div>
-</div>
-
-<!-- Admin Panel -->
-<div class="overlay" id="overlayAdmin" onclick="handleOverlay(event,'overlayAdmin')">
-  <div class="modal modal-lg">
-    <button class="x-btn" onclick="closeModal('overlayAdmin')">&#x2715;</button>
-    <h2 class="modal-title">관리자 패널</h2>
-    <div class="admin-toolbar">
-      <button class="btn-primary" onclick="openFormAdd()">+ 동아리 추가</button>
-      <button class="btn-outline" onclick="doLogout()">로그아웃</button>
-    </div>
-    <div id="adminList"></div>
-  </div>
-</div>
-
-<!-- Form Modal (Add / Edit) -->
-<div class="overlay" id="overlayForm" onclick="handleOverlay(event,'overlayForm')">
-  <div class="modal modal-md">
-    <button class="x-btn" onclick="closeModal('overlayForm')">&#x2715;</button>
-    <h2 class="modal-title" id="formTitle">동아리 추가</h2>
-    <form onsubmit="saveClub(event)">
-      <input type="hidden" id="fId">
-      <div class="field-row">
-        <div class="field">
-          <label>이름 *</label>
-          <input type="text" id="fName" required placeholder="동아리 이름">
+    <header class="hero">
+        <nav class="hero-nav" id="heroNav">
+            <a href="login.html" class="btn-login-nav" onclick="window.location.href='login.html'">로그인</a>
+            <a href="signup.html" class="btn-signup-nav" onclick="window.location.href='signup.html'">회원가입</a>
+        </nav>
+        <div class="hero-content">
+            <h1>충북대학교 중앙동아리</h1>
+            <p>다양한 동아리를 한눈에 확인하고 가입해 보세요!</p>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="동아리 이름, 소개로 검색..." oninput="renderClubs()">
+            </div>
         </div>
-        <div class="field">
-          <label>카테고리 *</label>
-          <select id="fCat" required>
-            <option value="">-- 선택 --</option>
-            <option>학술</option>
-            <option>스포츠</option>
-            <option>문화/예술</option>
-            <option>음악</option>
-            <option>봉사</option>
-            <option>종교</option>
-            <option>친목</option>
-          </select>
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>소속 대학(원)</label>
-          <select id="fDept">
-            <option value="전체">전체 (학교 공통)</option>
-            <option>인문대학</option>
-            <option>사회과학대학</option>
-            <option>자연과학대학</option>
-            <option>공과대학</option>
-            <option>농업생명환경대학</option>
-            <option>사범대학</option>
-            <option>경영대학</option>
-            <option>의과대학</option>
-            <option>약학대학</option>
-            <option>생활과학대학</option>
-            <option>수의과대학</option>
-            <option>예술대학</option>
-            <option>법과대학</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>회원 수</label>
-          <input type="number" id="fMembers" min="1" placeholder="명">
-        </div>
-      </div>
-      <div class="field">
-        <label>소개 *</label>
-        <textarea id="fDesc" rows="4" required placeholder="동아리를 소개해주세요."></textarea>
-      </div>
-      <div class="field-row">
-        <div class="field">
-          <label>연락처</label>
-          <input type="text" id="fContact" placeholder="이메일 또는 연락처">
-        </div>
-        <div class="field">
-          <label>창설 연도</label>
-          <input type="text" id="fFounded" placeholder="예: 2018">
-        </div>
-      </div>
-      <label class="check-label">
-        <input type="checkbox" id="fRecruiting"> 현재 모집 중
-      </label>
-      <div class="form-btns">
-        <button type="button" class="btn-outline" onclick="closeModal('overlayForm')">취소</button>
-        <button type="submit" class="btn-primary">저장</button>
-      </div>
-    </form>
-  </div>
-</div>
+    </header>
 
-<div class="toast" id="toast"></div>
+    <main class="main-container">
+        <div class="category-filters">
+            <button class="cat-btn active" onclick="setCategory('전체', this)">전체</button>
+            <button class="cat-btn" onclick="setCategory('공연', this)">공연분과</button>
+            <button class="cat-btn" onclick="setCategory('교양학술', this)">교양학술분과</button>
+            <button class="cat-btn" onclick="setCategory('체육', this)">체육분과</button>
+            <button class="cat-btn" onclick="setCategory('취미전시', this)">취미전시분과</button>
+            <button class="cat-btn" onclick="setCategory('종교', this)">종교분과</button>
+            <button class="cat-btn" onclick="setCategory('봉사', this)">봉사분과</button>
+        </div>
+        <div class="club-grid" id="clubGrid"></div>
+    </main>
 
-<script src="app.js"></script>
+    <!-- 가입 신청 모달 -->
+    <div class="join-overlay" id="joinOverlay" onclick="handleJoinOverlay(event)">
+        <div class="join-modal">
+            <!-- 버건디 헤더 -->
+            <div class="join-modal-head">
+                <button class="x-btn" onclick="closeJoinModal()">&#x2715;</button>
+                <h2>가입 신청</h2>
+                <p class="join-club-name" id="joinClubName"></p>
+            </div>
+            <!-- 폼 본문 -->
+            <div class="join-modal-body">
+                <!-- 신청자 정보 (읽기 전용) -->
+                <div class="applicant-info">
+                    <div class="ai-item">
+                        <span class="ai-label">이름</span>
+                        <span class="ai-value" id="joinUserName">-</span>
+                    </div>
+                    <div class="ai-item">
+                        <span class="ai-label">학과</span>
+                        <span class="ai-value" id="joinUserDept">-</span>
+                    </div>
+                    <div class="ai-item">
+                        <span class="ai-label">학번</span>
+                        <span class="ai-value" id="joinUserSid">-</span>
+                    </div>
+                </div>
+                <p class="applicant-info-note">📋 위 정보는 방장에게 자동 제공됩니다.</p>
+                <label id="joinIntroLabel" for="joinIntro">한 줄 소개</label>
+                <textarea id="joinIntro" placeholder="지원 동기나 자신을 간단히 소개해 주세요."></textarea>
+                <div class="join-modal-actions">
+                    <button class="btn-cancel-join" onclick="closeJoinModal()">취소</button>
+                    <button class="btn-submit-join" id="btnSubmitJoin" onclick="submitJoin()">신청 제출</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        'use strict';
+
+        const SUPABASE_URL = 'https://lgnatvpxuguiaaisjtlb.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxnbmF0dnB4dWd1aWFhaXNqdGxiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3NzU1MDIsImV4cCI6MjA5NTM1MTUwMn0.40yc24iWZvGCZhIfJzfxEcwTD5yzuX2-7cOS7oxRGiA';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ── 전역 상태 ─────────────────────────────────────────────
+        let allClubs = [];
+        let currentCategory = '전체';
+        let currentSession = null;
+        let currentUser = null; // public.users row
+        let myClubId = null; // 내가 회장인 동아리 ID
+        let pendingClubId = null; // 가입 신청 진행 중인 동아리 ID
+
+        // ── 초기화 ────────────────────────────────────────────────
+        window.addEventListener('load', async () => {
+
+            // 1. 세션 확인
+            const { data: { session } } = await sb.auth.getSession();
+            currentSession = session;
+
+            if (session) {
+                // 2. users 테이블에서 사용자 정보 조회
+                const { data: userData, error: userErr } = await sb
+                    .from('users').select('*').eq('id', session.user.id).maybeSingle();
+                if (userErr) console.warn('users 조회 실패(load):', userErr.message);
+                currentUser = userData ?? null;
+
+                // 3. 내가 회장인 동아리 ID 조회
+                if (currentUser?.is_president) {
+                    const { data: clubData } = await sb
+                        .from('clubs').select('id').eq('president_id', session.user.id).maybeSingle();
+                    myClubId = clubData?.id ?? null;
+                }
+
+                // 4. 네비게이션 갱신
+                const displayName = currentUser?.name || session.user.email;
+                document.getElementById('heroNav').innerHTML = `
+        <span class="user-greeting">안녕하세요, ${esc(displayName)}님!</span>
+        <a href="dashboard.html" class="btn-login-nav"
+           onclick="window.location.href='dashboard.html'">대시보드</a>
+        <a href="#" class="btn-logout-nav" onclick="doLogout()">로그아웃</a>
+      `;
+            }
+
+            // 5. 동아리 목록 로드
+            const { data, error } = await sb.from('clubs').select('*').order('name');
+            if (error) console.error('동아리 목록 로드 실패:', error);
+            allClubs = (!error && data?.length > 0) ? data : getDemoClubs();
+            renderClubs();
+        });
+
+        // ── 동아리 카드 렌더링 ─────────────────────────────────────
+        function renderClubs() {
+            const grid = document.getElementById('clubGrid');
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filtered = allClubs.filter(c => {
+                const matchCat = currentCategory === '전체' || c.category === currentCategory;
+                const matchText = !keyword ||
+                    c.name.toLowerCase().includes(keyword) ||
+                    (c.description || '').toLowerCase().includes(keyword);
+                return matchCat && matchText;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:60px;color:#94a3b8;">검색 결과가 없습니다.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(club => {
+                const isMyClub = myClubId && myClubId === club.id;
+                const btnText = isMyClub ? '동아리 관리하기' : '대시보드 / 가입하기';
+                const btnClass = isMyClub ? 'join-btn manage' : 'join-btn';
+                return `
+        <div class="club-card">
+          <div class="club-cat">${esc(club.category || '기타')}</div>
+          <div class="club-name">${esc(club.name)}</div>
+          <div class="club-desc">${esc(club.description || '동아리 소개가 없습니다.')}</div>
+          <div class="club-action">
+            <button class="${btnClass}"
+                    onclick="handleCardBtn('${esc(club.id)}', ${!!isMyClub})">
+              ${btnText}
+            </button>
+          </div>
+        </div>`;
+            }).join('');
+        }
+
+        // ── 카드 버튼 클릭 분기 ────────────────────────────────────
+        function handleCardBtn(clubId, isMyClub) {
+            // 비로그인 → 로그인 유도
+            if (!currentSession) {
+                alert('로그인이 필요한 서비스입니다.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // 내 동아리 회장 → 관리 대시보드로 이동
+            if (isMyClub) {
+                window.location.href = `dashboard.html?id=${clubId}`;
+                return;
+            }
+
+            // 일반 회원 → 가입 신청 모달
+            openJoinModal(clubId);
+        }
+
+        // ── 가입 신청 모달 ─────────────────────────────────────────
+        async function openJoinModal(clubId) {
+            pendingClubId = clubId;
+            const club = allClubs.find(c => c.id === clubId);
+
+            document.getElementById('joinClubName').textContent =
+                club ? `「${club.name}」에 가입 신청합니다.` : '';
+            document.getElementById('joinIntro').value = '';
+            document.getElementById('joinUserName').textContent = '데이터 로딩 중...';
+            document.getElementById('joinUserDept').textContent = '-';
+            document.getElementById('joinUserSid').textContent = '-';
+
+            const submitBtn = document.getElementById('btnSubmitJoin');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '로딩 중...';
+
+            document.getElementById('joinOverlay').classList.add('open');
+
+            try {
+                const { data: { user } } = await sb.auth.getUser();
+                if (!user) throw new Error('로그인 세션을 확인할 수 없습니다.');
+
+                const { data: uData } = await sb
+                    .from('users')
+                    .select('name, department, student_id')
+                    .eq('id', user.id)
+                    .maybeSingle();
+
+                document.getElementById('joinUserName').textContent = uData?.name || '-';
+                document.getElementById('joinUserDept').textContent = uData?.department || '-';
+                document.getElementById('joinUserSid').textContent = uData?.student_id || '-';
+
+                const textarea = document.getElementById('joinIntro');
+                const label = document.getElementById('joinIntroLabel');
+
+                const { data: clubData } = await sb
+                    .from('clubs')
+                    .select('require_intro')
+                    .eq('id', clubId)
+                    .maybeSingle();
+                const requireIntro = clubData?.require_intro ?? false;
+
+                if (requireIntro) {
+                    label.innerHTML = '한 줄 소개 <span class="intro-label-required">(필수)</span>';
+                    textarea.required = true;
+                    textarea.placeholder = '지원 동기나 자신을 소개해 주세요. (필수 입력)';
+                } else {
+                    label.innerHTML = '한 줄 소개 <span class="intro-label-optional">(선택)</span>';
+                    textarea.required = false;
+                    textarea.placeholder = '지원 동기나 자신을 간단히 소개해 주세요. (입력하지 않아도 됩니다)';
+                }
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = '신청 제출';
+                setTimeout(() => textarea.focus(), 100);
+
+            } catch (err) {
+                console.error('openJoinModal 오류:', err);
+                document.getElementById('joinUserName').textContent = '오류';
+                submitBtn.disabled = false;
+                submitBtn.textContent = '신청 제출';
+                showToast(err.message || '정보를 불러오지 못했습니다.', 'error');
+            }
+        }
+
+        function closeJoinModal() {
+            document.getElementById('joinOverlay').classList.remove('open');
+            pendingClubId = null;
+        }
+
+        function handleJoinOverlay(e) {
+            if (e.target === document.getElementById('joinOverlay')) closeJoinModal();
+        }
+
+        async function submitJoin() {
+            const textarea = document.getElementById('joinIntro');
+            const intro = textarea.value.trim();
+            const isRequired = textarea.required;
+            const btn = document.getElementById('btnSubmitJoin');
+
+            if (isRequired && !intro) {
+                showToast('한 줄 소개는 필수 입력입니다.', 'error');
+                textarea.focus();
+                return;
+            }
+
+            // currentUser·uid 최종 검증
+            if (!currentUser?.id) {
+                showToast('로그인 정보를 확인할 수 없습니다. 페이지를 새로고침해 주세요.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '제출 중...';
+
+            try {
+                const { error } = await sb.from('club_applications').insert({
+                    club_id: pendingClubId,
+                    user_id: currentUser.id,   // users.id (FK) — JOIN 키
+                    introduced: intro,
+                });
+
+                if (error) {
+                    const msg = (error.message?.includes('duplicate') || error.code === '23505')
+                        ? '이미 가입 신청한 동아리입니다.'
+                        : '신청 중 오류가 발생했습니다: ' + error.message;
+                    console.error('가입 신청 실패:', error);
+                    showToast(msg, 'error');
+                    btn.disabled = false;
+                    btn.textContent = '신청 제출';
+                    return;
+                }
+
+                // 성공
+                closeJoinModal();
+                showToast('가입 신청이 완료되었습니다!');
+
+            } catch (err) {
+                console.error('submitJoin 예외:', err);
+                showToast('예기치 못한 오류가 발생했습니다: ' + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = '신청 제출';
+            }
+        }
+
+        // ── 카테고리 필터 ──────────────────────────────────────────
+        function setCategory(cat, el) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            renderClubs();
+        }
+
+        // ── 로그아웃 ───────────────────────────────────────────────
+        async function doLogout() {
+            await sb.auth.signOut();
+            window.location.reload();
+        }
+
+        // ── 데모 데이터 (DB 비어있을 때 폴백) ──────────────────────
+        function getDemoClubs() {
+            return [
+                { id: 'd1', name: '아르페지오', category: '공연', description: '충북대 중앙 통기타 동아리' },
+                { id: 'd2', name: '폴라리스', category: '교양학술', description: '밤하늘의 별을 관측하는 천체관측 동아리' },
+                { id: 'd3', name: '블랙홀', category: '체육', description: '농구를 사랑하는 중앙 농구 동아리' },
+                { id: 'd4', name: '로타랙트', category: '봉사', description: '따뜻한 마음을 나누는 중앙 봉사 동아리' },
+                { id: 'd5', name: '시네마', category: '취미전시', description: '영화 감상 및 단편 영화 제작 동아리' },
+                { id: 'd6', name: 'CBNU 프로그래밍 클럽', category: '교양학술', description: '알고리즘, 웹개발을 함께 공부하는 학술 동아리' },
+            ];
+        }
+
+        // ── Toast ─────────────────────────────────────────────────
+        function showToast(msg, type) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.background = type === 'error' ? '#dc2626' : 'var(--primary, #c41230)';
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        // ── Util ──────────────────────────────────────────────────
+        function esc(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
 </body>
+
 </html>
