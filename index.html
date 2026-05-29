@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>충북대학교 동아리 소개</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="logo">
+      <div class="logo-mark">CB</div>
+      <div class="logo-text">
+        <strong>충북대학교 동아리</strong>
+        <span>Chungbuk National University Clubs</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="signup.html" class="admin-btn" style="text-decoration:none;">회원가입</a>
+      <a href="dashboard.html" class="admin-btn" style="text-decoration:none;">대시보드</a>
+      <button class="admin-btn" onclick="openAdminLogin()">관리자</button>
+    </div>
+  </div>
+</header>
+
+<div class="sticky-bar">
+  <div class="container">
+    <input type="text" id="searchInput" class="search-input"
+           placeholder="동아리 이름, 소개, 소속으로 검색..."
+           oninput="filterClubs()">
+    <div class="tabs">
+      <button class="tab active" onclick="setCategory('all',this)">전체</button>
+      <button class="tab" onclick="setCategory('학술',this)">학술</button>
+      <button class="tab" onclick="setCategory('스포츠',this)">스포츠</button>
+      <button class="tab" onclick="setCategory('문화/예술',this)">문화/예술</button>
+      <button class="tab" onclick="setCategory('음악',this)">음악</button>
+      <button class="tab" onclick="setCategory('봉사',this)">봉사</button>
+      <button class="tab" onclick="setCategory('종교',this)">종교</button>
+      <button class="tab" onclick="setCategory('친목',this)">친목</button>
+    </div>
+  </div>
+</div>
+
+<main class="container main">
+  <p class="result-count" id="resultCount"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- Detail Modal -->
+<div class="overlay" id="overlayDetail" onclick="handleOverlay(event,'overlayDetail')">
+  <div class="modal">
+    <button class="x-btn" onclick="closeModal('overlayDetail')">&#x2715;</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="overlay" id="overlayLogin" onclick="handleOverlay(event,'overlayLogin')">
+  <div class="modal modal-sm">
+    <button class="x-btn" onclick="closeModal('overlayLogin')">&#x2715;</button>
+    <h2 class="modal-title">관리자 로그인</h2>
+    <div class="field">
+      <label>아이디</label>
+      <input type="text" id="loginId" placeholder="아이디" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>비밀번호</label>
+      <input type="password" id="loginPw" placeholder="비밀번호"
+             onkeypress="if(event.key==='Enter') doLogin()">
+    </div>
+    <p class="err-msg" id="loginErr"></p>
+    <button class="btn-primary w-full" onclick="doLogin()">로그인</button>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div class="overlay" id="overlayAdmin" onclick="handleOverlay(event,'overlayAdmin')">
+  <div class="modal modal-lg">
+    <button class="x-btn" onclick="closeModal('overlayAdmin')">&#x2715;</button>
+    <h2 class="modal-title">관리자 패널</h2>
+    <div class="admin-toolbar">
+      <button class="btn-primary" onclick="openFormAdd()">+ 동아리 추가</button>
+      <button class="btn-outline" onclick="doLogout()">로그아웃</button>
+    </div>
+    <div id="adminList"></div>
+  </div>
+</div>
+
+<!-- Form Modal (Add / Edit) -->
+<div class="overlay" id="overlayForm" onclick="handleOverlay(event,'overlayForm')">
+  <div class="modal modal-md">
+    <button class="x-btn" onclick="closeModal('overlayForm')">&#x2715;</button>
+    <h2 class="modal-title" id="formTitle">동아리 추가</h2>
+    <form onsubmit="saveClub(event)">
+      <input type="hidden" id="fId">
+      <div class="field-row">
+        <div class="field">
+          <label>이름 *</label>
+          <input type="text" id="fName" required placeholder="동아리 이름">
+        </div>
+        <div class="field">
+          <label>카테고리 *</label>
+          <select id="fCat" required>
+            <option value="">-- 선택 --</option>
+            <option>학술</option>
+            <option>스포츠</option>
+            <option>문화/예술</option>
+            <option>음악</option>
+            <option>봉사</option>
+            <option>종교</option>
+            <option>친목</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>소속 대학(원)</label>
+          <select id="fDept">
+            <option value="전체">전체 (학교 공통)</option>
+            <option>인문대학</option>
+            <option>사회과학대학</option>
+            <option>자연과학대학</option>
+            <option>공과대학</option>
+            <option>농업생명환경대학</option>
+            <option>사범대학</option>
+            <option>경영대학</option>
+            <option>의과대학</option>
+            <option>약학대학</option>
+            <option>생활과학대학</option>
+            <option>수의과대학</option>
+            <option>예술대학</option>
+            <option>법과대학</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>회원 수</label>
+          <input type="number" id="fMembers" min="1" placeholder="명">
+        </div>
+      </div>
+      <div class="field">
+        <label>소개 *</label>
+        <textarea id="fDesc" rows="4" required placeholder="동아리를 소개해주세요."></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>연락처</label>
+          <input type="text" id="fContact" placeholder="이메일 또는 연락처">
+        </div>
+        <div class="field">
+          <label>창설 연도</label>
+          <input type="text" id="fFounded" placeholder="예: 2018">
+        </div>
+      </div>
+      <label class="check-label">
+        <input type="checkbox" id="fRecruiting"> 현재 모집 중
+      </label>
+      <div class="form-btns">
+        <button type="button" class="btn-outline" onclick="closeModal('overlayForm')">취소</button>
+        <button type="submit" class="btn-primary">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

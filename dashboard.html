@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>동아리 대시보드 - 충북대</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Layout ─────────────────────────────────────────── */
+    body { background: #f4f7fb; min-height: 100vh; }
+
+    .db-wrap { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* header */
+    .db-header {
+      background: var(--primary);
+      position: sticky; top: 0; z-index: 200;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.2);
+    }
+    .db-header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      display: flex; align-items: center;
+      justify-content: space-between; height: 58px;
+    }
+    .db-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .db-logo-mark {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: white;
+    }
+    .db-logo-name { color: white; font-size: 16px; font-weight: 700; }
+
+    .db-header-right { display: flex; align-items: center; gap: 10px; }
+    .db-club-name {
+      color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 600;
+      background: rgba(255,255,255,0.15);
+      padding: 6px 14px; border-radius: 20px;
+    }
+    .db-user-btn {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,0.2);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: white;
+    }
+
+    /* body layout */
+    .db-body {
+      flex: 1; max-width: 1200px; margin: 0 auto;
+      width: 100%; padding: 24px 20px 60px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────── */
+    .db-sidebar {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      overflow: hidden;
+      position: sticky; top: 78px;
+    }
+
+    .db-club-info {
+      background: var(--primary);
+      color: white; padding: 18px 16px;
+    }
+    .db-club-info h2 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .db-club-info p  { font-size: 12px; opacity: 0.8; }
+    .db-club-stats {
+      display: flex; gap: 12px; margin-top: 12px;
+    }
+    .db-club-stat {
+      flex: 1; background: rgba(255,255,255,0.15);
+      border-radius: 8px; padding: 8px;
+      text-align: center;
+    }
+    .db-club-stat .stat-num { font-size: 18px; font-weight: 800; }
+    .db-club-stat .stat-lbl { font-size: 10px; opacity: 0.8; margin-top: 1px; }
+
+    .db-nav { padding: 8px 0; }
+    .db-nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 18px;
+      font-size: 14px; font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+    .db-nav-item:hover { background: #fff5f5; color: var(--text); }
+    .db-nav-item.active {
+      background: #fff5f5;
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .db-nav-icon { font-size: 16px; width: 20px; text-align: center; }
+    .db-nav-badge {
+      margin-left: auto; background: var(--primary); color: white;
+      font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 10px;
+    }
+
+    /* ── Main content ────────────────────────────────────── */
+    .db-main {}
+
+    .db-view { display: none; }
+    .db-view.active { display: block; }
+
+    .db-section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .db-section-head h2 { font-size: 18px; font-weight: 800; }
+    .db-section-head p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── Card base ──────────────────────────────────────── */
+    .db-card {
+      background: white; border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Button helpers ─────────────────────────────────── */
+    .btn-red {
+      padding: 9px 18px; background: var(--primary); color: white;
+      border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background 0.18s;
+    }
+    .btn-red:hover { background: var(--primary-dark); }
+    .btn-ghost {
+      padding: 9px 16px; background: white; color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-ghost:hover { background: #f8fafc; }
+    .btn-sm {
+      padding: 5px 12px; font-size: 12px;
+      border: none; border-radius: 6px; cursor: pointer; font-weight: 600;
+    }
+    .btn-approve { background: #dcfce7; color: #166534; }
+    .btn-approve:hover { background: #bbf7d0; }
+    .btn-reject  { background: #fee2e2; color: #991b1b; }
+    .btn-reject:hover  { background: #fecaca; }
+
+    /* ── Notice Board ────────────────────────────────────── */
+    .notice-list {}
+    .notice-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: background 0.12s;
+    }
+    .notice-item:last-child { border-bottom: none; }
+    .notice-item:hover { background: #fafafa; }
+    .notice-pin {
+      background: var(--primary); color: white;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px;
+      white-space: nowrap; margin-top: 3px;
+    }
+    .notice-type-badge {
+      font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px;
+      white-space: nowrap; margin-top: 3px;
+    }
+    .notice-type-archive { background: #f3e8ff; color: #7e22ce; }
+    .notice-type-general { background: #f1f5f9; color: #64748b; }
+    .notice-body { flex: 1; min-width: 0; }
+    .notice-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .notice-meta  { font-size: 12px; color: var(--text-muted); }
+
+    /* Write form */
+    .write-form {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: none;
+    }
+    .write-form.open { display: block; }
+    .write-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .write-form input, .write-form textarea, .write-form select {
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 14px; font-family: inherit; outline: none;
+      transition: border-color 0.18s;
+    }
+    .write-form input:focus,
+    .write-form textarea:focus,
+    .write-form select:focus { border-color: var(--primary); }
+    .write-form textarea { resize: vertical; min-height: 80px; }
+    .write-form select { flex: 0 0 120px; width: auto; }
+    .write-form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+
+    /* ── Poll ────────────────────────────────────────────── */
+    .poll-card { padding: 20px; }
+    .poll-question { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+    .poll-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .poll-option {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; cursor: pointer; transition: all 0.15s;
+      font-size: 14px;
+    }
+    .poll-option:hover { border-color: var(--primary); background: #fff5f5; }
+    .poll-option input { accent-color: var(--primary); }
+    .poll-option.voted { border-color: var(--primary); background: #fff5f5; font-weight: 600; }
+
+    .poll-bar-wrap { margin-bottom: 4px; }
+    .poll-bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .poll-bar-track { background: #f1f5f9; border-radius: 4px; height: 8px; overflow: hidden; }
+    .poll-bar-fill  { background: var(--primary); height: 100%; border-radius: 4px; transition: width 0.4s; }
+
+    .poll-meta { font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+    .poll-vote-btn { margin-top: 12px; }
+
+    /* ── Finance ─────────────────────────────────────────── */
+    .finance-summary {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .fin-stat {
+      background: white; border-radius: 10px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .fin-stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .fin-stat-value { font-size: 22px; font-weight: 800; }
+    .fin-stat-value.income  { color: #2563eb; }
+    .fin-stat-value.expense { color: #dc2626; }
+    .fin-stat-value.balance { color: var(--primary); }
+
+    .fin-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      padding: 10px 14px; text-align: left;
+      background: #f8fafc; font-weight: 600; font-size: 12px;
+      color: var(--text-muted); border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .income-row  { color: #2563eb; font-weight: 600; }
+    .expense-row { color: #dc2626; font-weight: 600; }
+
+    .unpaid-list { padding: 4px 0; }
+    .unpaid-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+    }
+    .unpaid-item:last-child { border-bottom: none; }
+    .unpaid-name { font-size: 14px; font-weight: 600; }
+    .unpaid-amount { font-size: 13px; color: #dc2626; font-weight: 700; }
+    .unpaid-badge {
+      font-size: 11px; padding: 3px 8px; border-radius: 4px;
+      background: #fee2e2; color: #991b1b; font-weight: 600;
+    }
+
+    /* ── Members / Join requests ─────────────────────────── */
+    .member-list { padding: 4px 0; }
+    .member-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+    }
+    .member-item:last-child { border-bottom: none; }
+    .member-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--primary-light); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .member-info { flex: 1; min-width: 0; }
+    .member-name { font-size: 14px; font-weight: 600; }
+    .member-sub  { font-size: 12px; color: var(--text-muted); }
+    .role-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .role-president { background: #fef3c7; color: #92400e; }
+    .role-officer   { background: #dbeafe; color: #1d4ed8; }
+    .role-member    { background: #f1f5f9; color: #64748b; }
+    .role-leave     { background: #fce7f3; color: #9d174d; }
+    .role-graduate  { background: #f0fdf4; color: #166534; }
+
+    /* ── Sub Groups ──────────────────────────────────────── */
+    .group-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .group-card {
+      background: white; border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .group-card:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(196,18,48,0.1); }
+    .group-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .group-card p  { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .group-card-footer { font-size: 12px; color: var(--text-muted); }
+
+    /* chat */
+    .chat-area {
+      display: none; border-top: 1px solid var(--border);
+      padding: 16px 20px;
+    }
+    .chat-area.open { display: block; }
+    .chat-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .chat-head h3 { font-size: 14px; font-weight: 700; }
+    .chat-messages {
+      height: 200px; overflow-y: auto;
+      background: #f8fafc; border-radius: 8px;
+      padding: 12px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .chat-msg { display: flex; gap: 8px; }
+    .chat-msg .cm-name { font-size: 12px; font-weight: 600; color: var(--primary); }
+    .chat-msg .cm-text { font-size: 13px; color: var(--text); }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input {
+      flex: 1; padding: 9px 12px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 14px; font-family: inherit; outline: none;
+    }
+    .chat-input-row input:focus { border-color: var(--primary); }
+
+    /* ── Modal ───────────────────────────────────────────── */
+    .db-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(10,20,40,0.5);
+      z-index: 600; align-items: center; justify-content: center;
+      padding: 16px; backdrop-filter: blur(3px);
+    }
+    .db-overlay.open { display: flex; }
+    .db-modal {
+      background: white; border-radius: 16px;
+      width: 100%; max-width: 480px; max-height: 90vh;
+      overflow-y: auto; padding: 28px;
+      position: relative;
+    }
+    .db-modal h2 { font-size: 18px; font-weight: 800; margin-bottom: 20px; padding-right: 30px; }
+    .db-modal .x-btn {
+      position: absolute; top: 16px; right: 16px;
+      background: #f1f5f9; border: none;
+      width: 30px; height: 30px; border-radius: 50%;
+      cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .db-modal .x-btn:hover { background: #e2e8f0; }
+    .db-modal-field { margin-bottom: 14px; }
+    .db-modal-field label {
+      display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px;
+    }
+    .db-modal-field input,
+    .db-modal-field textarea,
+    .db-modal-field select {
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: 14px; font-family: inherit; outline: none;
+      transition: border-color 0.18s;
+    }
+    .db-modal-field input:focus,
+    .db-modal-field textarea:focus,
+    .db-modal-field select:focus { border-color: var(--primary); }
+    .db-modal-field textarea { resize: vertical; min-height: 80px; }
+    .db-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .db-body { grid-template-columns: 1fr; }
+      .db-sidebar { position: static; }
+      .db-club-stats { gap: 8px; }
+      .finance-summary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="db-wrap">
+
+  <!-- Top Header -->
+  <header class="db-header">
+    <div class="db-header-inner">
+      <div class="db-logo" onclick="window.location='index.html'">
+        <div class="db-logo-mark">CB</div>
+        <span class="db-logo-name">충북대 동아리</span>
+      </div>
+      <div class="db-header-right">
+        <span class="db-club-name" id="headerClubName">동아리 대시보드</span>
+        <div class="db-user-btn" title="내 정보">👤</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="db-body">
+    <!-- ── Sidebar ── -->
+    <aside class="db-sidebar">
+      <div class="db-club-info">
+        <h2 id="sideClubName">동아리 이름</h2>
+        <p id="sideClubCat">카테고리</p>
+        <div class="db-club-stats">
+          <div class="db-club-stat">
+            <div class="stat-num" id="statMembers">0</div>
+            <div class="stat-lbl">부원</div>
+          </div>
+          <div class="db-club-stat">
+            <div class="stat-num" id="statPending">0</div>
+            <div class="stat-lbl">신청</div>
+          </div>
+        </div>
+      </div>
+      <nav class="db-nav">
+        <div class="db-nav-item active" data-view="notice" onclick="switchView('notice',this)">
+          <span class="db-nav-icon">📋</span> 공지사항
+        </div>
+        <div class="db-nav-item" data-view="archive" onclick="switchView('archive',this)">
+          <span class="db-nav-icon">🗂️</span> 자료실
+        </div>
+        <div class="db-nav-item" data-view="poll" onclick="switchView('poll',this)">
+          <span class="db-nav-icon">📊</span> 수요조사
+        </div>
+        <div class="db-nav-item" data-view="finance" onclick="switchView('finance',this)">
+          <span class="db-nav-icon">💰</span> 회비 관리
+        </div>
+        <div class="db-nav-item" data-view="subgroup" onclick="switchView('subgroup',this)">
+          <span class="db-nav-icon">👥</span> 하위그룹
+        </div>
+        <div class="db-nav-item" data-view="members" onclick="switchView('members',this)">
+          <span class="db-nav-icon">🙋</span> 부원 관리
+        </div>
+        <div class="db-nav-item" data-view="join" onclick="switchView('join',this)" id="navJoin">
+          <span class="db-nav-icon">✉️</span> 가입 신청
+          <span class="db-nav-badge" id="joinBadge">0</span>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="db-main">
+
+      <!-- ── 공지사항 ── -->
+      <div class="db-view active" id="view-notice">
+        <div class="db-section-head">
+          <div>
+            <h2>공지사항</h2>
+            <p>중요 소식을 전달하세요.</p>
+          </div>
+          <button class="btn-red" onclick="toggleWriteForm('noticeWriteForm')">+ 글쓰기</button>
+        </div>
+
+        <div class="db-card">
+          <div class="write-form" id="noticeWriteForm">
+            <div class="write-row">
+              <input type="text" id="noticeTitle" placeholder="제목">
+              <select id="noticeType" style="flex:0 0 110px;width:auto;">
+                <option value="notice">📌 공지</option>
+                <option value="general" selected>일반</option>
+              </select>
+            </div>
+            <textarea id="noticeContent" placeholder="내용을 입력하세요..."></textarea>
+            <div class="write-form-actions">
+              <button class="btn-ghost" onclick="toggleWriteForm('noticeWriteForm')">취소</button>
+              <button class="btn-red" onclick="submitPost('notice')">등록</button>
+            </div>
+          </div>
+          <div class="notice-list" id="noticeList"></div>
+        </div>
+      </div>
+
+      <!-- ── 자료실 ── -->
+      <div class="db-view" id="view-archive">
+        <div class="db-section-head">
+          <div>
+            <h2>자료실</h2>
+            <p>행사 사진, 회의록, 산출물을 보관합니다.</p>
+          </div>
+          <button class="btn-red" onclick="toggleWriteForm('archiveWriteForm')">+ 업로드</button>
+        </div>
+
+        <div class="db-card">
+          <div class="write-form" id="archiveWriteForm">
+            <input type="text" id="archiveTitle" placeholder="제목" style="margin-bottom:10px;">
+            <textarea id="archiveContent" placeholder="설명 또는 내용"></textarea>
+            <div class="write-form-actions">
+              <button class="btn-ghost" onclick="toggleWriteForm('archiveWriteForm')">취소</button>
+              <button class="btn-red" onclick="submitPost('archive')">등록</button>
+            </div>
+          </div>
+          <div class="notice-list" id="archiveList"></div>
+        </div>
+      </div>
+
+      <!-- ── 수요조사 ── -->
+      <div class="db-view" id="view-poll">
+        <div class="db-section-head">
+          <div>
+            <h2>수요조사</h2>
+            <p>투표로 일정과 의견을 모아보세요.</p>
+          </div>
+          <button class="btn-red" onclick="openPollModal()">+ 투표 만들기</button>
+        </div>
+        <div id="pollList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <!-- ── 회비 관리 ── -->
+      <div class="db-view" id="view-finance">
+        <div class="db-section-head">
+          <div>
+            <h2>회비 관리</h2>
+            <p>수입/지출을 투명하게 공개합니다.</p>
+          </div>
+          <button class="btn-red" onclick="openFinanceModal()">+ 내역 추가</button>
+        </div>
+
+        <div class="finance-summary" id="financeSummary"></div>
+
+        <div class="db-card" style="margin-bottom:16px;">
+          <div style="padding:14px 20px 10px;font-size:13px;font-weight:700;border-bottom:1px solid var(--border);">
+            수입/지출 내역
+          </div>
+          <div class="fin-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>날짜</th><th>구분</th><th>내용</th><th>금액</th>
+                </tr>
+              </thead>
+              <tbody id="financeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="db-section-head" style="margin-top:8px;">
+          <div>
+            <h2 style="font-size:16px;">미납자 관리</h2>
+          </div>
+          <button class="btn-red" onclick="openDueModal()">+ 미납 등록</button>
+        </div>
+        <div class="db-card">
+          <div class="unpaid-list" id="unpaidList"></div>
+        </div>
+      </div>
+
+      <!-- ── 하위그룹 ── -->
+      <div class="db-view" id="view-subgroup">
+        <div class="db-section-head">
+          <div>
+            <h2>하위그룹 (소모임/TF)</h2>
+            <p>소규모 스터디, 프로젝트 팀을 만드세요.</p>
+          </div>
+          <button class="btn-red" onclick="openGroupModal()">+ 그룹 만들기</button>
+        </div>
+        <div class="group-grid" id="groupGrid"></div>
+
+        <!-- Chat area (in-page) -->
+        <div class="db-card" id="chatCard" style="display:none;">
+          <div class="chat-area open">
+            <div class="chat-head">
+              <h3 id="chatGroupName">그룹 채팅</h3>
+              <button class="btn-ghost" style="font-size:12px;padding:5px 10px;"
+                      onclick="closeChat()">닫기</button>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-row">
+              <input type="text" id="chatInput" placeholder="메시지를 입력하세요..."
+                     onkeypress="if(event.key==='Enter') sendChat()">
+              <button class="btn-red" style="padding:9px 16px;" onclick="sendChat()">전송</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 부원 관리 ── -->
+      <div class="db-view" id="view-members">
+        <div class="db-section-head">
+          <div><h2>부원 관리</h2><p>동아리 부원 목록입니다.</p></div>
+        </div>
+        <div class="db-card">
+          <div class="member-list" id="memberList"></div>
+        </div>
+      </div>
+
+      <!-- ── 가입 신청 ── -->
+      <div class="db-view" id="view-join">
+        <div class="db-section-head">
+          <div><h2>가입 신청</h2><p>신청을 승인하거나 거절합니다.</p></div>
+        </div>
+        <div class="db-card">
+          <div class="member-list" id="joinList"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ── Poll Modal ── -->
+<div class="db-overlay" id="pollOverlay" onclick="handleOverlay(event,'pollOverlay')">
+  <div class="db-modal">
+    <button class="x-btn" onclick="closeModal('pollOverlay')">&#x2715;</button>
+    <h2>투표 만들기</h2>
+    <div class="db-modal-field">
+      <label>질문</label>
+      <input type="text" id="pollQuestion" placeholder="예: 5월 MT 참여 여부">
+    </div>
+    <div class="db-modal-field" id="pollOptionsWrap">
+      <label>선택지</label>
+      <div id="pollOptionsList">
+        <input type="text" class="poll-opt-inp" placeholder="선택지 1" style="margin-bottom:6px;">
+        <input type="text" class="poll-opt-inp" placeholder="선택지 2" style="margin-bottom:6px;">
+      </div>
+      <button class="btn-ghost" style="margin-top:6px;font-size:12px;padding:6px 12px;"
+              onclick="addPollOption()">+ 선택지 추가</button>
+    </div>
+    <div class="db-modal-field">
+      <label>마감 일시 (선택)</label>
+      <input type="datetime-local" id="pollCloses">
+    </div>
+    <div class="db-modal-actions">
+      <button class="btn-ghost" onclick="closeModal('pollOverlay')">취소</button>
+      <button class="btn-red" onclick="submitPoll()">등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Finance Modal ── -->
+<div class="db-overlay" id="financeOverlay" onclick="handleOverlay(event,'financeOverlay')">
+  <div class="db-modal">
+    <button class="x-btn" onclick="closeModal('financeOverlay')">&#x2715;</button>
+    <h2>수입 / 지출 등록</h2>
+    <div class="db-modal-field">
+      <label>구분</label>
+      <select id="finType">
+        <option value="income">수입</option>
+        <option value="expense">지출</option>
+      </select>
+    </div>
+    <div class="db-modal-field">
+      <label>내용</label>
+      <input type="text" id="finDesc" placeholder="예: 회비 납부, 행사 장소 대여">
+    </div>
+    <div class="db-modal-field">
+      <label>금액 (원)</label>
+      <input type="number" id="finAmount" placeholder="0" min="1">
+    </div>
+    <div class="db-modal-field">
+      <label>영수증 이미지 URL (선택)</label>
+      <input type="text" id="finReceipt" placeholder="https://...">
+    </div>
+    <div class="db-modal-actions">
+      <button class="btn-ghost" onclick="closeModal('financeOverlay')">취소</button>
+      <button class="btn-red" onclick="submitFinance()">등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Due Modal ── -->
+<div class="db-overlay" id="dueOverlay" onclick="handleOverlay(event,'dueOverlay')">
+  <div class="db-modal">
+    <button class="x-btn" onclick="closeModal('dueOverlay')">&#x2715;</button>
+    <h2>미납자 등록</h2>
+    <div class="db-modal-field">
+      <label>부원 선택</label>
+      <select id="dueMember"></select>
+    </div>
+    <div class="db-modal-field">
+      <label>금액 (원)</label>
+      <input type="number" id="dueAmount" placeholder="0" min="1">
+    </div>
+    <div class="db-modal-field">
+      <label>항목</label>
+      <input type="text" id="dueDesc" placeholder="예: 2학기 동아리비">
+    </div>
+    <div class="db-modal-field">
+      <label>납부 기한</label>
+      <input type="date" id="dueDue">
+    </div>
+    <div class="db-modal-actions">
+      <button class="btn-ghost" onclick="closeModal('dueOverlay')">취소</button>
+      <button class="btn-red" onclick="submitDue()">등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SubGroup Modal ── -->
+<div class="db-overlay" id="groupOverlay" onclick="handleOverlay(event,'groupOverlay')">
+  <div class="db-modal">
+    <button class="x-btn" onclick="closeModal('groupOverlay')">&#x2715;</button>
+    <h2>하위그룹 만들기</h2>
+    <div class="db-modal-field">
+      <label>그룹 이름</label>
+      <input type="text" id="groupName" placeholder="예: 알고리즘 스터디">
+    </div>
+    <div class="db-modal-field">
+      <label>소개</label>
+      <input type="text" id="groupDesc" placeholder="간단한 설명">
+    </div>
+    <div class="db-modal-actions">
+      <button class="btn-ghost" onclick="closeModal('groupOverlay')">취소</button>
+      <button class="btn-red" onclick="submitGroup()">만들기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ── State ─────────────────────────────────────────────────────
+const STORE_KEY = 'cbnu_dashboard';
+let state = {};
+let currentUser = null;
+let currentClub = null;
+let activeChatGroupId = null;
+
+// ── Init ──────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  currentUser = JSON.parse(localStorage.getItem('cbnu_current_user') || 'null');
+  currentClub = JSON.parse(localStorage.getItem('cbnu_current_club') || 'null');
+
+  if (!currentUser) {
+    currentUser = { id:'demo_user', name:'홍길동', isPresident: true };
+  }
+  if (!currentClub) {
+    currentClub = { id:'demo_club', name:'CBNU 프로그래밍 클럽', category:'학술', presidentId: currentUser.id };
+  }
+
+  loadState();
+  renderAll();
+});
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY + '_' + currentClub.id);
+    state = raw ? JSON.parse(raw) : getDefaultState();
+  } catch(e) {
+    state = getDefaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORE_KEY + '_' + currentClub.id, JSON.stringify(state));
+}
+
+function getDefaultState() {
+  return {
+    posts: [
+      { id:1, type:'notice', pinned:true,  title:'3월 정기모임 안내', content:'매주 목요일 오후 7시, E7-1 강의실 402호에서 진행됩니다.', author:'관리자', date:'2026-03-01' },
+      { id:2, type:'notice', pinned:false, title:'해커톤 참가 모집',   content:'6월 해커톤 참가팀 모집 중입니다. 관심 있는 분들은 댓글 달아주세요.', author:'관리자', date:'2026-03-15' },
+      { id:3, type:'archive', pinned:false, title:'2025 겨울 MT 사진첩', content:'지난 겨울 MT 사진을 공유합니다. 즐거운 추억이었습니다!', author:'김철수', date:'2026-01-10' }
+    ],
+    polls: [
+      {
+        id:1,
+        question:'5월 정기 행사 날짜 투표',
+        options:[ {id:'a',text:'5월 10일(토)'}, {id:'b',text:'5월 17일(토)'}, {id:'c',text:'5월 24일(토)'} ],
+        votes: { 'a':['user1','user2'], 'b':['user3'], 'c':[] },
+        closesAt: '2026-05-08T23:59',
+        author: '관리자',
+        date: '2026-04-29'
+      }
+    ],
+    finances: [
+      { id:1, type:'income',  desc:'1학기 동아리비 납부',   amount:500000, date:'2026-03-05' },
+      { id:2, type:'expense', desc:'행사 장소 대여비',       amount:80000,  date:'2026-03-20' },
+      { id:3, type:'expense', desc:'MT 식비',               amount:150000, date:'2026-04-05' },
+      { id:4, type:'income',  desc:'학교 지원금',            amount:200000, date:'2026-04-10' }
+    ],
+    dues: [
+      { id:1, userId:'user4', userName:'이민준', amount:30000, desc:'1학기 동아리비', paid:false, dueDate:'2026-05-01' },
+      { id:2, userId:'user5', userName:'박지수', amount:30000, desc:'1학기 동아리비', paid:false, dueDate:'2026-05-01' }
+    ],
+    members: [
+      { id:'demo_user',  name:'홍길동',  dept:'소프트웨어학부', role:'president', status:'approved' },
+      { id:'user1',      name:'김철수',  dept:'컴퓨터공학과',   role:'officer',   status:'approved' },
+      { id:'user2',      name:'이영희',  dept:'전자공학부',     role:'member',    status:'approved' },
+      { id:'user3',      name:'최동훈',  dept:'수학과',         role:'member',    status:'approved' },
+      { id:'user4',      name:'이민준',  dept:'물리학과',       role:'member',    status:'approved' },
+      { id:'user5',      name:'박지수',  dept:'화학과',         role:'leave',     status:'approved' }
+    ],
+    joinRequests: [
+      { id:'req1', userId:'applicant1', name:'정수빈', dept:'경영정보학과', contact:'010-0000-1111', date:'2026-05-28' },
+      { id:'req2', userId:'applicant2', name:'오태양', dept:'기계공학부',   contact:'010-0000-2222', date:'2026-05-29' }
+    ],
+    subGroups: [
+      { id:'sg1', name:'알고리즘 스터디', desc:'매주 화요일 백준 문제 풀이', memberCount:4, messages:[
+        { author:'홍길동', text:'이번주 풀 문제 올립니다!', time:'14:30' },
+        { author:'김철수', text:'확인했습니다 ㄱㄱ', time:'14:35' }
+      ]},
+      { id:'sg2', name:'웹개발 TF', desc:'학기말 프로젝트 팀', memberCount:3, messages:[] }
+    ]
+  };
+}
+
+// ── Render All ────────────────────────────────────────────────
+function renderAll() {
+  document.getElementById('headerClubName').textContent = currentClub.name;
+  document.getElementById('sideClubName').textContent  = currentClub.name;
+  document.getElementById('sideClubCat').textContent   = currentClub.category;
+
+  const approved = state.members.filter(m => m.status === 'approved').length;
+  const pending  = state.joinRequests.length;
+  document.getElementById('statMembers').textContent = approved;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('joinBadge').textContent   = pending;
+  document.getElementById('joinBadge').style.display = pending ? '' : 'none';
+
+  renderNotices();
+  renderArchive();
+  renderPolls();
+  renderFinance();
+  renderSubGroups();
+  renderMembers();
+  renderJoinRequests();
+}
+
+// ── Navigation ────────────────────────────────────────────────
+function switchView(viewId, el) {
+  document.querySelectorAll('.db-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.db-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + viewId).classList.add('active');
+  el.classList.add('active');
+}
+
+// ── Toggle write form ─────────────────────────────────────────
+function toggleWriteForm(id) {
+  const f = document.getElementById(id);
+  f.classList.toggle('open');
+}
+
+// ── Posts ─────────────────────────────────────────────────────
+function submitPost(type) {
+  let title, content;
+  if (type === 'archive') {
+    title   = document.getElementById('archiveTitle').value.trim();
+    content = document.getElementById('archiveContent').value.trim();
+  } else {
+    title   = document.getElementById('noticeTitle').value.trim();
+    content = document.getElementById('noticeContent').value.trim();
+    const postType = document.getElementById('noticeType').value;
+    type = postType;
+  }
+  if (!title || !content) { showToast('제목과 내용을 입력해 주세요.'); return; }
+
+  const post = {
+    id: Date.now(), type,
+    pinned: type === 'notice',
+    title, content,
+    author: currentUser.name,
+    date: new Date().toISOString().split('T')[0]
+  };
+  state.posts.unshift(post);
+  saveState();
+
+  if (type === 'archive') {
+    document.getElementById('archiveTitle').value = '';
+    document.getElementById('archiveContent').value = '';
+    toggleWriteForm('archiveWriteForm');
+    renderArchive();
+  } else {
+    document.getElementById('noticeTitle').value = '';
+    document.getElementById('noticeContent').value = '';
+    toggleWriteForm('noticeWriteForm');
+    renderNotices();
+  }
+  showToast('등록되었습니다.');
+}
+
+function renderNotices() {
+  const notices = state.posts.filter(p => p.type !== 'archive');
+  const pinned  = notices.filter(p => p.pinned);
+  const rest    = notices.filter(p => !p.pinned);
+  renderPostList('noticeList', [...pinned, ...rest]);
+}
+
+function renderArchive() {
+  const items = state.posts.filter(p => p.type === 'archive');
+  renderPostList('archiveList', items);
+}
+
+function renderPostList(targetId, posts) {
+  if (!posts.length) {
+    document.getElementById(targetId).innerHTML =
+      '<div style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">게시물이 없습니다.</div>';
+    return;
+  }
+  document.getElementById(targetId).innerHTML = posts.map(p => {
+    let badge = '';
+    if (p.pinned) badge = '<span class="notice-pin">📌 공지</span>';
+    else if (p.type === 'archive') badge = '<span class="notice-type-badge notice-type-archive">자료실</span>';
+    else badge = '<span class="notice-type-badge notice-type-general">일반</span>';
+    return `
+      <div class="notice-item">
+        ${badge}
+        <div class="notice-body">
+          <div class="notice-title">${esc(p.title)}</div>
+          <div class="notice-meta">${esc(p.author)} · ${esc(p.date)}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Polls ─────────────────────────────────────────────────────
+function openPollModal() { openModal('pollOverlay'); }
+
+function addPollOption() {
+  const n = document.querySelectorAll('.poll-opt-inp').length + 1;
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'poll-opt-inp';
+  inp.placeholder = '선택지 ' + n;
+  inp.style.marginBottom = '6px';
+  inp.style.width = '100%';
+  inp.style.padding = '9px 12px';
+  inp.style.border = '1.5px solid var(--border)';
+  inp.style.borderRadius = '8px';
+  inp.style.fontSize = '14px';
+  inp.style.outline = 'none';
+  document.getElementById('pollOptionsList').appendChild(inp);
+}
+
+function submitPoll() {
+  const question = document.getElementById('pollQuestion').value.trim();
+  const inputs   = document.querySelectorAll('.poll-opt-inp');
+  const options  = [];
+  inputs.forEach((inp, i) => {
+    const t = inp.value.trim();
+    if (t) options.push({ id: 'opt' + (i+1), text: t });
+  });
+  if (!question || options.length < 2) {
+    showToast('질문과 선택지 2개 이상을 입력해 주세요.'); return;
+  }
+  const votes = {};
+  options.forEach(o => { votes[o.id] = []; });
+
+  state.polls.unshift({
+    id: Date.now(), question, options, votes,
+    closesAt: document.getElementById('pollCloses').value || null,
+    author: currentUser.name,
+    date: new Date().toISOString().split('T')[0]
+  });
+  saveState();
+  closeModal('pollOverlay');
+  renderPolls();
+  showToast('투표가 등록되었습니다.');
+}
+
+function vote(pollId, optId) {
+  const poll = state.polls.find(p => p.id === pollId);
+  if (!poll) return;
+  const uid = currentUser.id;
+  const already = Object.values(poll.votes).some(v => v.includes(uid));
+  if (already) { showToast('이미 투표하셨습니다.'); return; }
+  poll.votes[optId].push(uid);
+  saveState();
+  renderPolls();
+  showToast('투표가 완료되었습니다.');
+}
+
+function renderPolls() {
+  const el = document.getElementById('pollList');
+  if (!state.polls.length) {
+    el.innerHTML = '<div class="db-card" style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">투표가 없습니다.</div>';
+    return;
+  }
+  el.innerHTML = state.polls.map(poll => {
+    const total = Object.values(poll.votes).reduce((s, v) => s + v.length, 0);
+    const userVoted = Object.values(poll.votes).some(v => v.includes(currentUser.id));
+
+    if (userVoted || !currentUser) {
+      // 결과 표시
+      const bars = poll.options.map(opt => {
+        const cnt = poll.votes[opt.id]?.length || 0;
+        const pct = total ? Math.round(cnt / total * 100) : 0;
+        return `<div class="poll-bar-wrap">
+          <div class="poll-bar-label"><span>${esc(opt.text)}</span><span>${pct}% (${cnt}명)</span></div>
+          <div class="poll-bar-track"><div class="poll-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+      return `<div class="db-card poll-card">
+        <div class="poll-question">${esc(poll.question)}</div>
+        ${bars}
+        <p class="poll-meta">총 ${total}명 참여 · ${esc(poll.date)}</p>
+      </div>`;
+    } else {
+      // 투표 폼
+      const opts = poll.options.map(opt =>
+        `<label class="poll-option">
+          <input type="radio" name="poll_${poll.id}" value="${esc(opt.id)}">
+          ${esc(opt.text)}
+        </label>`
+      ).join('');
+      return `<div class="db-card poll-card">
+        <div class="poll-question">${esc(poll.question)}</div>
+        <div class="poll-options">${opts}</div>
+        <p class="poll-meta">${esc(poll.date)}${poll.closesAt ? ' · 마감: ' + poll.closesAt.replace('T',' ') : ''}</p>
+        <div class="poll-vote-btn">
+          <button class="btn-red" onclick="submitVote(${poll.id})">투표하기</button>
+        </div>
+      </div>`;
+    }
+  }).join('');
+}
+
+function submitVote(pollId) {
+  const sel = document.querySelector(`input[name="poll_${pollId}"]:checked`);
+  if (!sel) { showToast('선택지를 선택해 주세요.'); return; }
+  vote(pollId, sel.value);
+}
+
+// ── Finance ───────────────────────────────────────────────────
+function openFinanceModal() { openModal('financeOverlay'); }
+
+function submitFinance() {
+  const type   = document.getElementById('finType').value;
+  const desc   = document.getElementById('finDesc').value.trim();
+  const amount = parseInt(document.getElementById('finAmount').value);
+  if (!desc || !amount) { showToast('내용과 금액을 입력해 주세요.'); return; }
+
+  state.finances.push({
+    id: Date.now(), type, desc, amount,
+    date: new Date().toISOString().split('T')[0],
+    receiptUrl: document.getElementById('finReceipt').value.trim()
+  });
+  saveState();
+  closeModal('financeOverlay');
+  renderFinance();
+  showToast('내역이 등록되었습니다.');
+}
+
+function openDueModal() {
+  const sel = document.getElementById('dueMember');
+  sel.innerHTML = state.members
+    .filter(m => m.status === 'approved')
+    .map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`)
+    .join('');
+  openModal('dueOverlay');
+}
+
+function submitDue() {
+  const memberId  = document.getElementById('dueMember').value;
+  const member    = state.members.find(m => m.id === memberId);
+  const amount    = parseInt(document.getElementById('dueAmount').value);
+  const desc      = document.getElementById('dueDesc').value.trim();
+  const dueDate   = document.getElementById('dueDue').value;
+  if (!member || !amount || !desc) { showToast('모든 항목을 입력해 주세요.'); return; }
+
+  state.dues.push({
+    id: Date.now(), userId: member.id, userName: member.name,
+    amount, desc, paid: false, dueDate
+  });
+  saveState();
+  closeModal('dueOverlay');
+  renderFinance();
+  showToast('미납자가 등록되었습니다.');
+}
+
+function markPaid(dueId) {
+  const due = state.dues.find(d => d.id === dueId);
+  if (due) { due.paid = true; saveState(); renderFinance(); showToast('납부 완료 처리되었습니다.'); }
+}
+
+function renderFinance() {
+  const income  = state.finances.filter(f => f.type === 'income').reduce((s,f) => s + f.amount, 0);
+  const expense = state.finances.filter(f => f.type === 'expense').reduce((s,f) => s + f.amount, 0);
+  const balance = income - expense;
+
+  document.getElementById('financeSummary').innerHTML = `
+    <div class="fin-stat">
+      <div class="fin-stat-label">총 수입</div>
+      <div class="fin-stat-value income">${income.toLocaleString()}원</div>
+    </div>
+    <div class="fin-stat">
+      <div class="fin-stat-label">총 지출</div>
+      <div class="fin-stat-value expense">${expense.toLocaleString()}원</div>
+    </div>
+    <div class="fin-stat">
+      <div class="fin-stat-label">현재 잔액</div>
+      <div class="fin-stat-value balance">${balance.toLocaleString()}원</div>
+    </div>`;
+
+  const tbody = document.getElementById('financeTableBody');
+  if (!state.finances.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:30px;">내역이 없습니다.</td></tr>';
+  } else {
+    tbody.innerHTML = [...state.finances].reverse().map(f => `
+      <tr>
+        <td>${esc(f.date)}</td>
+        <td class="${f.type === 'income' ? 'income-row' : 'expense-row'}">${f.type === 'income' ? '수입' : '지출'}</td>
+        <td>${esc(f.desc)}</td>
+        <td class="${f.type === 'income' ? 'income-row' : 'expense-row'}">${f.type === 'income' ? '+' : '-'}${f.amount.toLocaleString()}원</td>
+      </tr>`).join('');
+  }
+
+  const unpaid = state.dues.filter(d => !d.paid);
+  const unpaidEl = document.getElementById('unpaidList');
+  if (!unpaid.length) {
+    unpaidEl.innerHTML = '<div style="padding:30px;text-align:center;color:#94a3b8;font-size:14px;">미납자가 없습니다.</div>';
+  } else {
+    unpaidEl.innerHTML = unpaid.map(d => `
+      <div class="unpaid-item">
+        <div>
+          <div class="unpaid-name">${esc(d.userName)}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${esc(d.desc)} · ${d.dueDate ? '기한: ' + d.dueDate : ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="unpaid-amount">${d.amount.toLocaleString()}원</span>
+          <span class="unpaid-badge">미납</span>
+          <button class="btn-sm btn-approve" onclick="markPaid(${d.id})">납부 확인</button>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ── SubGroups ─────────────────────────────────────────────────
+function openGroupModal() { openModal('groupOverlay'); }
+
+function submitGroup() {
+  const name = document.getElementById('groupName').value.trim();
+  const desc = document.getElementById('groupDesc').value.trim();
+  if (!name) { showToast('그룹 이름을 입력해 주세요.'); return; }
+  state.subGroups.push({ id: 'sg' + Date.now(), name, desc, memberCount: 1, messages: [] });
+  saveState();
+  closeModal('groupOverlay');
+  renderSubGroups();
+  showToast('하위그룹이 생성되었습니다.');
+}
+
+function renderSubGroups() {
+  const el = document.getElementById('groupGrid');
+  if (!state.subGroups.length) {
+    el.innerHTML = '<div class="db-card" style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;grid-column:1/-1;">하위그룹이 없습니다.</div>';
+    return;
+  }
+  el.innerHTML = state.subGroups.map(g => `
+    <div class="group-card" onclick="openChat('${esc(g.id)}')">
+      <h3>${esc(g.name)}</h3>
+      <p>${esc(g.desc || '설명 없음')}</p>
+      <div class="group-card-footer">👥 ${g.memberCount}명 · 채팅방 열기 →</div>
+    </div>`).join('');
+}
+
+function openChat(groupId) {
+  const g = state.subGroups.find(g => g.id === groupId);
+  if (!g) return;
+  activeChatGroupId = groupId;
+  document.getElementById('chatGroupName').textContent = g.name + ' 채팅';
+  document.getElementById('chatCard').style.display = '';
+  renderChatMessages(g);
+  document.getElementById('chatCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function closeChat() {
+  document.getElementById('chatCard').style.display = 'none';
+  activeChatGroupId = null;
+}
+
+function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text || !activeChatGroupId) return;
+  const g = state.subGroups.find(g => g.id === activeChatGroupId);
+  if (!g) return;
+  const now = new Date();
+  g.messages.push({
+    author: currentUser.name,
+    text,
+    time: now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0')
+  });
+  saveState();
+  inp.value = '';
+  renderChatMessages(g);
+}
+
+function renderChatMessages(g) {
+  const box = document.getElementById('chatMessages');
+  if (!g.messages.length) {
+    box.innerHTML = '<div style="color:#94a3b8;font-size:13px;text-align:center;margin:auto;">대화를 시작해 보세요.</div>';
+  } else {
+    box.innerHTML = g.messages.map(m => `
+      <div class="chat-msg">
+        <div>
+          <span class="cm-name">${esc(m.author)}</span>
+          <span style="font-size:11px;color:#94a3b8;margin-left:6px;">${esc(m.time)}</span>
+          <div class="cm-text">${esc(m.text)}</div>
+        </div>
+      </div>`).join('');
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+// ── Members ───────────────────────────────────────────────────
+const ROLE_LABELS = { president:'회장', officer:'임원진', member:'일반', leave:'휴학', graduate:'졸업' };
+const ROLE_CLASS  = { president:'role-president', officer:'role-officer', member:'role-member', leave:'role-leave', graduate:'role-graduate' };
+
+function renderMembers() {
+  const approved = state.members.filter(m => m.status === 'approved');
+  const el = document.getElementById('memberList');
+  el.innerHTML = approved.map(m => `
+    <div class="member-item">
+      <div class="member-avatar">${esc(m.name[0])}</div>
+      <div class="member-info">
+        <div class="member-name">${esc(m.name)}</div>
+        <div class="member-sub">${esc(m.dept)}</div>
+      </div>
+      <span class="role-badge ${ROLE_CLASS[m.role] || 'role-member'}">${ROLE_LABELS[m.role] || m.role}</span>
+    </div>`).join('');
+}
+
+// ── Join Requests ─────────────────────────────────────────────
+function renderJoinRequests() {
+  const el = document.getElementById('joinList');
+  if (!state.joinRequests.length) {
+    el.innerHTML = '<div style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">신청이 없습니다.</div>';
+    return;
+  }
+  el.innerHTML = state.joinRequests.map(r => `
+    <div class="member-item">
+      <div class="member-avatar">${esc(r.name[0])}</div>
+      <div class="member-info">
+        <div class="member-name">${esc(r.name)}</div>
+        <div class="member-sub">${esc(r.dept)} · ${esc(r.contact)} · 신청일: ${esc(r.date)}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm btn-approve" onclick="approveJoin('${esc(r.id)}')">승인</button>
+        <button class="btn-sm btn-reject"  onclick="rejectJoin('${esc(r.id)}')">거절</button>
+      </div>
+    </div>`).join('');
+}
+
+function approveJoin(reqId) {
+  const req = state.joinRequests.find(r => r.id === reqId);
+  if (!req) return;
+  state.members.push({ id: req.userId, name: req.name, dept: req.dept, role: 'member', status: 'approved' });
+  state.joinRequests = state.joinRequests.filter(r => r.id !== reqId);
+  saveState(); renderAll();
+  showToast(`${req.name}님의 가입을 승인했습니다.`);
+}
+
+function rejectJoin(reqId) {
+  const req = state.joinRequests.find(r => r.id === reqId);
+  if (!req) return;
+  state.joinRequests = state.joinRequests.filter(r => r.id !== reqId);
+  saveState(); renderAll();
+  showToast(`${req.name}님의 가입을 거절했습니다.`);
+}
+
+// ── Modal helpers ─────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function handleOverlay(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ── Util ──────────────────────────────────────────────────────
+function esc(s) {
+  return String(s || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+</script>
+</body>
+</html>
