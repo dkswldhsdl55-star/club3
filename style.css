@@ -1,18 +1,25 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 :root {
-  --primary:      #C41230;   /* 충북대 붉은색 */
+  --primary: #C41230;
+  /* 충북대 붉은색 */
   --primary-dark: #9B0E25;
-  --primary-hover:#9B0E25;
-  --primary-light: rgba(196,18,48,0.09);
+  --primary-hover: #9B0E25;
+  --primary-light: rgba(196, 18, 48, 0.09);
   --bg: #f4f7fb;
   --white: #ffffff;
   --border: #e2e8f0;
   --text: #1e293b;
   --text-muted: #64748b;
   --radius: 12px;
-  --shadow: 0 2px 10px rgba(0,0,0,0.07);
-  --shadow-lg: 0 8px 28px rgba(0,0,0,0.13);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.13);
 }
 
 body {
@@ -34,7 +41,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 200;
-  box-shadow: 0 2px 14px rgba(0,0,0,0.18);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
 }
 
 .header-inner {
@@ -45,15 +52,24 @@ header {
   padding-bottom: 14px;
 }
 
-.logo { display: flex; align-items: center; gap: 12px; }
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
 .logo-mark {
-  width: 42px; height: 42px;
-  background: rgba(255,255,255,0.18);
-  border: 1.5px solid rgba(255,255,255,0.35);
+  width: 42px;
+  height: 42px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
   border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 15px; font-weight: 800; color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: white;
   letter-spacing: -0.5px;
 }
 
@@ -66,14 +82,14 @@ header {
 }
 
 .logo-text span {
-  color: rgba(255,255,255,0.65);
+  color: rgba(255, 255, 255, 0.65);
   font-size: 11px;
 }
 
 .admin-btn {
-  background: rgba(255,255,255,0.14);
+  background: rgba(255, 255, 255, 0.14);
   color: white;
-  border: 1.5px solid rgba(255,255,255,0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
   padding: 8px 18px;
   border-radius: 8px;
   cursor: pointer;
@@ -81,7 +97,10 @@ header {
   font-weight: 500;
   transition: background 0.2s;
 }
-.admin-btn:hover { background: rgba(255,255,255,0.25); }
+
+.admin-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
 
 /* ── Sticky Search + Tabs ── */
 .sticky-bar {
@@ -104,9 +123,16 @@ header {
   margin-bottom: 12px;
   transition: border-color 0.2s;
 }
-.search-input:focus { border-color: var(--primary); }
 
-.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.search-input:focus {
+  border-color: var(--primary);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 
 .tab {
   padding: 6px 15px;
@@ -120,11 +146,22 @@ header {
   transition: all 0.18s;
   white-space: nowrap;
 }
-.tab:hover { border-color: var(--primary); color: var(--primary); }
-.tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+.tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
 
 /* ── Main ── */
-.main { padding: 24px 20px 60px; }
+.main {
+  padding: 24px 20px 60px;
+}
 
 .result-count {
   font-size: 13px;
@@ -148,6 +185,7 @@ header {
   transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
   box-shadow: var(--shadow);
 }
+
 .card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-lg);
@@ -169,13 +207,41 @@ header {
   font-size: 12px;
   font-weight: 600;
 }
-.cat-badge[data-cat="학술"]     { background: #dbeafe; color: #1d4ed8; }
-.cat-badge[data-cat="스포츠"]   { background: #dcfce7; color: #15803d; }
-.cat-badge[data-cat="문화/예술"]{ background: #f3e8ff; color: #7e22ce; }
-.cat-badge[data-cat="음악"]     { background: #fce7f3; color: #9d174d; }
-.cat-badge[data-cat="봉사"]     { background: #ffedd5; color: #9a3412; }
-.cat-badge[data-cat="종교"]     { background: #fef9c3; color: #854d0e; }
-.cat-badge[data-cat="친목"]     { background: #cffafe; color: #155e75; }
+
+.cat-badge[data-cat="학술"] {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.cat-badge[data-cat="스포츠"] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.cat-badge[data-cat="문화/예술"] {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+.cat-badge[data-cat="음악"] {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.cat-badge[data-cat="봉사"] {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.cat-badge[data-cat="종교"] {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.cat-badge[data-cat="친목"] {
+  background: #cffafe;
+  color: #155e75;
+}
 
 .rec-badge {
   font-size: 11px;
@@ -183,8 +249,16 @@ header {
   padding: 3px 9px;
   border-radius: 5px;
 }
-.rec-badge.open   { background: #dcfce7; color: #166534; }
-.rec-badge.closed { background: #f1f5f9; color: #94a3b8; }
+
+.rec-badge.open {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.rec-badge.closed {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
 
 .card-name {
   font-size: 17px;
@@ -192,11 +266,13 @@ header {
   margin-bottom: 4px;
   color: var(--text);
 }
+
 .card-dept {
   font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 10px;
 }
+
 .card-desc {
   font-size: 13px;
   color: #475569;
@@ -231,14 +307,17 @@ header {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(10,20,40,0.5);
+  background: rgba(10, 20, 40, 0.5);
   z-index: 500;
   align-items: center;
   justify-content: center;
   padding: 16px;
   backdrop-filter: blur(3px);
 }
-.overlay.open { display: flex; }
+
+.overlay.open {
+  display: flex;
+}
 
 .modal {
   background: var(--white);
@@ -251,28 +330,51 @@ header {
   padding: 32px;
   animation: popIn 0.22s ease;
 }
-.modal-sm  { max-width: 380px; }
-.modal-md  { max-width: 620px; }
-.modal-lg  { max-width: 720px; }
+
+.modal-sm {
+  max-width: 380px;
+}
+
+.modal-md {
+  max-width: 620px;
+}
+
+.modal-lg {
+  max-width: 720px;
+}
 
 @keyframes popIn {
-  from { transform: scale(0.94); opacity: 0; }
-  to   { transform: scale(1);    opacity: 1; }
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .x-btn {
   position: absolute;
-  top: 16px; right: 16px;
+  top: 16px;
+  right: 16px;
   background: #f1f5f9;
   border: none;
-  width: 30px; height: 30px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   cursor: pointer;
   font-size: 14px;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: background 0.15s;
 }
-.x-btn:hover { background: #e2e8f0; }
+
+.x-btn:hover {
+  background: #e2e8f0;
+}
 
 .modal-title {
   font-size: 20px;
@@ -283,9 +385,23 @@ header {
 }
 
 /* Detail modal content */
-.detail-badges { display: flex; gap: 8px; margin-bottom: 10px; }
-.detail-name   { font-size: 24px; font-weight: 800; margin-bottom: 5px; }
-.detail-dept   { font-size: 14px; color: var(--text-muted); margin-bottom: 18px; }
+.detail-badges {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.detail-name {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.detail-dept {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
 
 .detail-desc {
   font-size: 14px;
@@ -302,19 +418,41 @@ header {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+
 .detail-item {
   background: #f8fafc;
   border-radius: 9px;
   padding: 13px;
 }
-.detail-item .di-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 500; }
-.detail-item .di-val   { font-size: 14px; font-weight: 600; color: var(--text); word-break: break-all; }
+
+.detail-item .di-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+
+.detail-item .di-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-all;
+}
 
 /* Login modal */
-.err-msg { font-size: 13px; color: #dc2626; min-height: 16px; margin-bottom: 10px; }
+.err-msg {
+  font-size: 13px;
+  color: #dc2626;
+  min-height: 16px;
+  margin-bottom: 10px;
+}
 
 /* Admin panel */
-.admin-toolbar { display: flex; gap: 10px; margin-bottom: 20px; }
+.admin-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
 
 .admin-row {
   display: flex;
@@ -326,16 +464,49 @@ header {
   margin-bottom: 8px;
   transition: background 0.15s;
 }
-.admin-row:hover { background: #f8fafc; }
-.admin-row-info { flex: 1; min-width: 0; }
-.admin-row-name { font-weight: 600; font-size: 15px; }
-.admin-row-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.admin-row-acts { display: flex; gap: 6px; flex-shrink: 0; margin-left: 12px; }
+
+.admin-row:hover {
+  background: #f8fafc;
+}
+
+.admin-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-row-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.admin-row-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.admin-row-acts {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
 
 /* Form */
-.field        { margin-bottom: 14px; }
-.field label  { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-.field input, .field select, .field textarea {
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.field input,
+.field select,
+.field textarea {
   width: 100%;
   padding: 9px 12px;
   border: 1.5px solid var(--border);
@@ -346,12 +517,22 @@ header {
   outline: none;
   transition: border-color 0.18s;
 }
-.field input:focus, .field select:focus, .field textarea:focus {
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
   border-color: var(--primary-light);
 }
-.field textarea { resize: vertical; }
 
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field textarea {
+  resize: vertical;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
 
 .check-label {
   display: flex;
@@ -361,9 +542,17 @@ header {
   cursor: pointer;
   margin-bottom: 18px;
 }
-.check-label input { width: auto; cursor: pointer; }
 
-.form-btns { display: flex; justify-content: flex-end; gap: 10px; }
+.check-label input {
+  width: auto;
+  cursor: pointer;
+}
+
+.form-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
 
 /* Buttons */
 .btn-primary {
@@ -377,7 +566,10 @@ header {
   font-weight: 600;
   transition: background 0.18s;
 }
-.btn-primary:hover { background: var(--primary-hover); }
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
 
 .btn-outline {
   padding: 9px 20px;
@@ -390,7 +582,10 @@ header {
   font-weight: 500;
   transition: background 0.15s;
 }
-.btn-outline:hover { background: #f1f5f9; }
+
+.btn-outline:hover {
+  background: #f1f5f9;
+}
 
 .btn-edit {
   padding: 5px 12px;
@@ -402,7 +597,10 @@ header {
   font-size: 12px;
   transition: background 0.15s;
 }
-.btn-edit:hover { background: #dbeafe; }
+
+.btn-edit:hover {
+  background: #dbeafe;
+}
 
 .btn-del {
   padding: 5px 12px;
@@ -414,14 +612,20 @@ header {
   font-size: 12px;
   transition: background 0.15s;
 }
-.btn-del:hover { background: #fee2e2; }
 
-.w-full { width: 100%; }
+.btn-del:hover {
+  background: #fee2e2;
+}
+
+.w-full {
+  width: 100%;
+}
 
 /* Toast */
 .toast {
   position: fixed;
-  bottom: 24px; right: 24px;
+  bottom: 24px;
+  right: 24px;
   background: #1e293b;
   color: white;
   padding: 12px 20px;
@@ -433,13 +637,31 @@ header {
   transition: all 0.28s ease;
   pointer-events: none;
 }
-.toast.show { transform: translateY(0); opacity: 1; }
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
 
 /* Responsive */
 @media (max-width: 640px) {
-  .grid { grid-template-columns: 1fr; }
-  .field-row { grid-template-columns: 1fr; }
-  .detail-grid { grid-template-columns: 1fr; }
-  .sticky-bar { top: 65px; }
-  .modal { padding: 24px 18px; }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sticky-bar {
+    top: 65px;
+  }
+
+  .modal {
+    padding: 24px 18px;
+  }
 }

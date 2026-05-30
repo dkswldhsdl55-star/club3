@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인 - 충북대 동아리</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background: #f4f7fb;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-header {
+      background: var(--primary);
+      padding: 16px 0;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .login-header-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .login-logo-mark {
+      width: 38px;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .login-logo-text strong {
+      display: block;
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .login-logo-text span {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 11px;
+    }
+
+    .login-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px 60px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.09);
+      overflow: hidden;
+    }
+
+    .login-card-head {
+      background: var(--primary);
+      color: white;
+      padding: 28px 32px 22px;
+    }
+
+    .login-card-head h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .login-card-head p {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    .login-form {
+      padding: 28px 32px 8px;
+    }
+
+    .login-field {
+      margin-bottom: 18px;
+    }
+
+    .login-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .login-field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.18s;
+      background: white;
+      box-sizing: border-box;
+    }
+
+    .login-field input:focus {
+      border-color: var(--primary);
+    }
+
+    .login-field input.error {
+      border-color: #dc2626;
+    }
+
+    .login-actions {
+      padding: 4px 32px 24px;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-login:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-login:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .login-signup-link {
+      text-align: center;
+      padding: 0 32px 28px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .login-signup-link a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .login-signup-link a:hover {
+      text-decoration: underline;
+    }
+
+    .login-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 32px 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="login-header">
+    <div class="login-header-inner">
+      <div class="login-logo-mark">CB</div>
+      <div class="login-logo-text">
+        <strong>충북대학교 동아리</strong>
+        <span>Chungbuk National University Clubs</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="login-body">
+    <div class="login-card">
+
+      <div class="login-card-head">
+        <h1>로그인</h1>
+        <p>가입한 이메일과 비밀번호로 로그인하세요.</p>
+      </div>
+
+      <div class="login-form">
+        <div class="login-field">
+          <label for="inp-email">이메일</label>
+          <input type="email" id="inp-email" placeholder="example@email.com" autocomplete="email"
+            onkeydown="if(event.key==='Enter') handleLogin()">
+        </div>
+        <div class="login-field">
+          <label for="inp-pw">비밀번호</label>
+          <input type="password" id="inp-pw" placeholder="비밀번호 입력" autocomplete="current-password"
+            onkeydown="if(event.key==='Enter') handleLogin()">
+        </div>
+      </div>
+
+      <div class="login-actions">
+        <button class="btn-login" id="btnLogin" onclick="handleLogin()">
+          로그인
+        </button>
+      </div>
+
+      <hr class="login-divider">
+
+      <p class="login-signup-link">
+        아직 계정이 없으신가요?
+        <a href="signup.html" onclick="window.location.href='signup.html'">회원가입</a>
+      </p>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    'use strict';
+
+    const SUPABASE_URL = 'https://lgnatvpxuguiaaisjtlb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxnbmF0dnB4dWd1aWFhaXNqdGxiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3NzU1MDIsImV4cCI6MjA5NTM1MTUwMn0.40yc24iWZvGCZhIfJzfxEcwTD5yzuX2-7cOS7oxRGiA';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 이미 로그인된 세션이면 메인으로 이동
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) window.location.replace('index.html');
+    })();
+
+    async function handleLogin() {
+      const email = document.getElementById('inp-email').value.trim();
+      const pw = document.getElementById('inp-pw').value;
+      const btn = document.getElementById('btnLogin');
+
+      if (!email || !pw) {
+        showToast('이메일과 비밀번호를 모두 입력해 주세요.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '로그인 중...';
+
+      const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+
+      if (error) {
+        btn.disabled = false;
+        btn.textContent = '로그인';
+        document.getElementById('inp-email').classList.add('error');
+        document.getElementById('inp-pw').classList.add('error');
+        showToast(resolveError(error.message), 'error');
+        return;
+      }
+
+      document.getElementById('inp-email').classList.remove('error');
+      document.getElementById('inp-pw').classList.remove('error');
+      showToast('로그인 성공! 이동합니다.', 'ok');
+      setTimeout(() => { window.location.href = 'index.html'; }, 1000);
+    }
+
+    function resolveError(msg) {
+      if (!msg) return '알 수 없는 오류가 발생했습니다.';
+      const m = msg.toLowerCase();
+      if (m.includes('invalid login credentials') || m.includes('invalid credentials'))
+        return '이메일이나 비밀번호가 일치하지 않습니다.';
+      if (m.includes('email not confirmed'))
+        return '이메일 인증이 완료되지 않았습니다.';
+      if (m.includes('too many requests'))
+        return '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+      if (m.includes('network'))
+        return '네트워크 오류가 발생했습니다. 인터넷 연결을 확인해 주세요.';
+      return '로그인에 실패했습니다. 다시 시도해 주세요.';
+    }
+
+    function showToast(msg, type) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.background = type === 'error' ? '#dc2626' : 'var(--primary)';
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
+    }
+  </script>
+
+</body>
+
+</html>

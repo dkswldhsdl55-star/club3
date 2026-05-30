@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>회원가입 - 충북대 동아리</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    body { background: #f4f7fb; min-height: 100vh; }
+    body {
+      background: #f4f7fb;
+      min-height: 100vh;
+    }
 
     .signup-wrap {
       min-height: 100vh;
@@ -18,8 +22,9 @@
     .su-header {
       background: var(--primary);
       padding: 16px 0;
-      box-shadow: 0 2px 14px rgba(0,0,0,0.18);
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
     }
+
     .su-header-inner {
       max-width: 520px;
       margin: 0 auto;
@@ -28,26 +33,61 @@
       align-items: center;
       gap: 12px;
     }
-    .su-logo-mark {
-      width: 38px; height: 38px;
-      background: rgba(255,255,255,0.18);
-      border: 1.5px solid rgba(255,255,255,0.35);
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 800; color: white;
+
+    .su-logo-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      cursor: pointer;
     }
-    .su-logo-text strong { display: block; color: white; font-size: 17px; font-weight: 700; }
-    .su-logo-text span   { color: rgba(255,255,255,0.65); font-size: 11px; }
+
+    .su-logo-link:hover .su-logo-mark {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .su-logo-link:hover .su-logo-text strong {
+      opacity: 0.85;
+    }
+
+    .su-logo-mark {
+      width: 38px;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .su-logo-text strong {
+      display: block;
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .su-logo-text span {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 11px;
+    }
 
     /* ── Card ── */
-    .su-body { flex: 1; padding: 32px 20px 60px; }
+    .su-body {
+      flex: 1;
+      padding: 32px 20px 60px;
+    }
 
     .su-card {
       max-width: 520px;
       margin: 0 auto;
       background: white;
       border-radius: 16px;
-      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
       overflow: hidden;
     }
 
@@ -56,14 +96,24 @@
       color: white;
       padding: 22px 28px;
     }
-    .su-card-head h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
-    .su-card-head p  { font-size: 13px; opacity: 0.8; }
 
-    /* step indicator */
+    .su-card-head h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .su-card-head p {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    /* ── Step indicator ── */
     .su-steps {
       display: flex;
       border-bottom: 1px solid var(--border);
     }
+
     .su-step {
       flex: 1;
       padding: 14px 0;
@@ -74,30 +124,48 @@
       border-bottom: 3px solid transparent;
       cursor: default;
     }
+
     .su-step.active {
       color: var(--primary);
       border-bottom-color: var(--primary);
     }
+
     .su-step.done {
       color: var(--primary);
     }
+
     .su-step-num {
       display: inline-flex;
-      width: 22px; height: 22px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: #f1f5f9;
-      align-items: center; justify-content: center;
+      align-items: center;
+      justify-content: center;
       font-size: 12px;
       margin-right: 6px;
     }
-    .su-step.active .su-step-num { background: var(--primary); color: white; }
-    .su-step.done  .su-step-num  { background: var(--primary); color: white; }
 
-    /* form panels */
-    .su-panel { display: none; padding: 28px 28px 20px; }
-    .su-panel.active { display: block; }
+    .su-step.active .su-step-num,
+    .su-step.done .su-step-num {
+      background: var(--primary);
+      color: white;
+    }
 
-    .su-field { margin-bottom: 18px; }
+    /* ── Form panels ── */
+    .su-panel {
+      display: none;
+      padding: 28px 28px 20px;
+    }
+
+    .su-panel.active {
+      display: block;
+    }
+
+    .su-field {
+      margin-bottom: 18px;
+    }
+
     .su-field label {
       display: block;
       font-size: 13px;
@@ -105,7 +173,12 @@
       margin-bottom: 6px;
       color: var(--text);
     }
-    .su-field label .req { color: var(--primary); margin-left: 2px; }
+
+    .su-field label .req {
+      color: var(--primary);
+      margin-left: 2px;
+    }
+
     .su-field input,
     .su-field select {
       width: 100%;
@@ -118,27 +191,37 @@
       outline: none;
       transition: border-color 0.18s;
       background: white;
+      box-sizing: border-box;
     }
+
     .su-field input:focus,
     .su-field select:focus {
       border-color: var(--primary);
     }
+
     .su-field .hint {
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 5px;
     }
+
     .su-field .err-txt {
       font-size: 12px;
       color: #dc2626;
       margin-top: 4px;
       display: none;
     }
-    .su-field.has-error input,
-    .su-field.has-error select { border-color: #dc2626; }
-    .su-field.has-error .err-txt { display: block; }
 
-    /* department selector trigger */
+    .su-field.has-error input,
+    .su-field.has-error select {
+      border-color: #dc2626;
+    }
+
+    .su-field.has-error .err-txt {
+      display: block;
+    }
+
+    /* ── Dept trigger ── */
     .dept-trigger {
       width: 100%;
       padding: 11px 14px;
@@ -155,12 +238,23 @@
       justify-content: space-between;
       transition: border-color 0.18s;
     }
-    .dept-trigger.selected { color: var(--text); }
-    .dept-trigger:hover,
-    .dept-trigger:focus { border-color: var(--primary); outline: none; }
-    .dept-trigger .arrow { font-size: 11px; opacity: 0.5; }
 
-    /* president check */
+    .dept-trigger.selected {
+      color: var(--text);
+    }
+
+    .dept-trigger:hover,
+    .dept-trigger:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .dept-trigger .arrow {
+      font-size: 11px;
+      opacity: 0.5;
+    }
+
+    /* ── President check ── */
     .president-check {
       display: flex;
       align-items: flex-start;
@@ -172,43 +266,29 @@
       transition: border-color 0.18s, background 0.18s;
       margin-bottom: 18px;
     }
-    .president-check:hover { border-color: var(--primary); background: #fff5f5; }
-    .president-check input { margin-top: 2px; accent-color: var(--primary); }
-    .president-check-text strong { display: block; font-size: 14px; font-weight: 600; }
-    .president-check-text span   { font-size: 12px; color: var(--text-muted); }
 
-    /* email verify row */
-    .verify-row { display: flex; gap: 8px; }
-    .verify-row input { flex: 1; }
-    .btn-verify {
-      padding: 0 16px;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.18s;
+    .president-check:hover {
+      border-color: var(--primary);
+      background: #fff5f5;
     }
-    .btn-verify:hover { background: var(--primary-dark); }
-    .btn-verify:disabled { background: #94a3b8; cursor: not-allowed; }
 
-    .verify-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .president-check input {
+      margin-top: 2px;
+      accent-color: var(--primary);
+    }
+
+    .president-check-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .president-check-text span {
       font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 20px;
-      margin-top: 6px;
+      color: var(--text-muted);
     }
-    .verify-badge.ok  { background: #dcfce7; color: #166534; }
-    .verify-badge.pending { background: #fef3c7; color: #92400e; }
 
-    /* action buttons */
+    /* ── Action buttons ── */
     .su-actions {
       padding: 0 28px 28px;
       display: flex;
@@ -227,7 +307,15 @@
       cursor: pointer;
       transition: background 0.18s;
     }
-    .btn-next:hover { background: var(--primary-dark); }
+
+    .btn-next:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-next:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
 
     .btn-back {
       padding: 11px 20px;
@@ -240,9 +328,12 @@
       cursor: pointer;
       transition: background 0.15s;
     }
-    .btn-back:hover { background: #f8fafc; }
 
-    /* success state */
+    .btn-back:hover {
+      background: #f8fafc;
+    }
+
+    /* ── Success ── */
     .su-success {
       display: none;
       flex-direction: column;
@@ -250,40 +341,65 @@
       padding: 48px 28px;
       text-align: center;
     }
-    .su-success.active { display: flex; }
+
+    .su-success.active {
+      display: flex;
+    }
+
     .su-success-icon {
-      width: 72px; height: 72px;
+      width: 72px;
+      height: 72px;
       background: #fff5f5;
       border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 36px;
       margin-bottom: 20px;
       border: 2px solid #fecaca;
     }
-    .su-success h2 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
-    .su-success p  { font-size: 14px; color: var(--text-muted); line-height: 1.7; margin-bottom: 28px; }
 
-    /* department modal */
+    .su-success h2 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .su-success p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    /* ── Dept Modal (centered) ── */
     .dept-overlay {
       display: none;
-      position: fixed; inset: 0;
-      background: rgba(10,20,40,0.5);
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 40, 0.5);
       z-index: 600;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 0;
+      padding: 16px;
     }
-    .dept-overlay.open { display: flex; }
+
+    .dept-overlay.open {
+      display: flex;
+    }
 
     .dept-sheet {
       background: white;
-      border-radius: 20px 20px 0 0;
+      border-radius: 16px;
       width: 100%;
       max-width: 520px;
       max-height: 80vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
     }
+
     .dept-sheet-head {
       padding: 18px 20px 12px;
       border-bottom: 1px solid var(--border);
@@ -291,19 +407,34 @@
       align-items: center;
       justify-content: space-between;
     }
-    .dept-sheet-head h3 { font-size: 17px; font-weight: 700; }
+
+    .dept-sheet-head h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
     .dept-close {
       background: #f1f5f9;
       border: none;
-      width: 30px; height: 30px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       cursor: pointer;
       font-size: 16px;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .dept-close:hover { background: #e2e8f0; }
 
-    .dept-search-wrap { padding: 12px 20px; border-bottom: 1px solid var(--border); }
+    .dept-close:hover {
+      background: #e2e8f0;
+    }
+
+    .dept-search-wrap {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
     .dept-search {
       width: 100%;
       padding: 9px 14px;
@@ -311,18 +442,27 @@
       border-radius: 8px;
       font-size: 14px;
       outline: none;
+      box-sizing: border-box;
     }
-    .dept-search:focus { border-color: var(--primary); }
 
-    .dept-list { overflow-y: auto; flex: 1; padding: 8px 0 16px; }
+    .dept-search:focus {
+      border-color: var(--primary);
+    }
+
+    .dept-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px 0 16px;
+    }
+
     .dept-college {
       padding: 10px 20px 4px;
       font-size: 11px;
       font-weight: 700;
       color: var(--primary);
       letter-spacing: 0.3px;
-      text-transform: uppercase;
     }
+
     .dept-item {
       padding: 10px 20px;
       font-size: 14px;
@@ -330,455 +470,488 @@
       transition: background 0.12s;
       color: var(--text);
     }
-    .dept-item:hover { background: #fff5f5; }
-    .dept-item.selected { background: #fff5f5; font-weight: 600; color: var(--primary); }
 
-    /* login link */
+    .dept-item:hover {
+      background: #fff5f5;
+    }
+
+    .dept-item.selected {
+      background: #fff5f5;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* ── Login link ── */
     .su-login-link {
       text-align: center;
       padding: 0 28px 24px;
       font-size: 13px;
       color: var(--text-muted);
     }
+
     .su-login-link a {
       color: var(--primary);
       font-weight: 600;
       text-decoration: none;
     }
-    .su-login-link a:hover { text-decoration: underline; }
+
+    .su-login-link a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
+
 <body>
-<div class="signup-wrap">
+  <div class="signup-wrap">
 
-  <header class="su-header">
-    <div class="su-header-inner">
-      <div class="su-logo-mark">CB</div>
-      <div class="su-logo-text">
-        <strong>충북대학교 동아리</strong>
-        <span>Chungbuk National University Clubs</span>
-      </div>
-    </div>
-  </header>
-
-  <div class="su-body">
-    <div class="su-card">
-      <div class="su-card-head">
-        <h1>회원가입</h1>
-        <p>충북대학교 학생이라면 누구나 가입할 수 있습니다.</p>
-      </div>
-
-      <!-- Step indicators -->
-      <div class="su-steps" id="stepsBar">
-        <div class="su-step active" id="stepTab1">
-          <span class="su-step-num">1</span>기본 정보
-        </div>
-        <div class="su-step" id="stepTab2">
-          <span class="su-step-num">2</span>학교 인증
-        </div>
-        <div class="su-step" id="stepTab3">
-          <span class="su-step-num">3</span>역할 설정
-        </div>
-      </div>
-
-      <!-- Step 1: 기본 정보 -->
-      <div class="su-panel active" id="panel1">
-        <div class="su-field" id="field-name">
-          <label>이름 <span class="req">*</span></label>
-          <input type="text" id="inp-name" placeholder="홍길동" autocomplete="name">
-          <p class="err-txt">이름을 입력해 주세요.</p>
-        </div>
-
-        <div class="su-field" id="field-student-id">
-          <label>학번 <span class="req">*</span></label>
-          <input type="text" id="inp-student-id" placeholder="2024123456" maxlength="10">
-          <p class="hint">10자리 학번을 입력해 주세요.</p>
-          <p class="err-txt">올바른 학번(10자리)을 입력해 주세요.</p>
-        </div>
-
-        <div class="su-field" id="field-dept">
-          <label>학과 <span class="req">*</span></label>
-          <button type="button" class="dept-trigger" id="deptTrigger" onclick="openDept()">
-            <span id="deptTriggerText">학과를 선택해 주세요</span>
-            <span class="arrow">▼</span>
-          </button>
-          <p class="err-txt">학과를 선택해 주세요.</p>
-        </div>
-
-        <div class="su-field" id="field-contact">
-          <label>연락처 <span class="req">*</span></label>
-          <input type="tel" id="inp-contact" placeholder="010-0000-0000">
-          <p class="err-txt">연락처를 입력해 주세요.</p>
-        </div>
-      </div>
-
-      <!-- Step 2: 학교 인증 -->
-      <div class="su-panel" id="panel2">
-        <div class="su-field" id="field-email">
-          <label>충북대 웹메일 <span class="req">*</span></label>
-          <div class="verify-row">
-            <input type="email" id="inp-email"
-                   placeholder="학번@chungbuk.ac.kr"
-                   oninput="onEmailInput()">
-            <button class="btn-verify" id="btnSendCode"
-                    onclick="sendVerifyCode()" disabled>인증코드 전송</button>
+    <header class="su-header">
+      <div class="su-header-inner">
+        <a href="index.html" class="su-logo-link">
+          <div class="su-logo-mark">CB</div>
+          <div class="su-logo-text">
+            <strong>충북대학교 동아리</strong>
+            <span>Chungbuk National University Clubs</span>
           </div>
-          <p class="hint">@chungbuk.ac.kr 주소만 사용 가능합니다.</p>
-          <p class="err-txt">올바른 충북대 웹메일을 입력해 주세요.</p>
-        </div>
-
-        <div class="su-field" id="field-code" style="display:none">
-          <label>인증코드 <span class="req">*</span></label>
-          <div class="verify-row">
-            <input type="text" id="inp-code" placeholder="6자리 코드" maxlength="6">
-            <button class="btn-verify" id="btnVerify" onclick="checkCode()">확인</button>
-          </div>
-          <div id="verifyStatus"></div>
-          <p class="err-txt">인증코드가 올바르지 않습니다.</p>
-        </div>
-
-        <div class="su-field">
-          <label>비밀번호 <span class="req">*</span></label>
-          <input type="password" id="inp-pw" placeholder="8자 이상">
-          <p class="hint">영문, 숫자를 포함하여 8자 이상 입력해 주세요.</p>
-        </div>
-        <div class="su-field" id="field-pw2">
-          <label>비밀번호 확인 <span class="req">*</span></label>
-          <input type="password" id="inp-pw2" placeholder="비밀번호 재입력">
-          <p class="err-txt">비밀번호가 일치하지 않습니다.</p>
-        </div>
-      </div>
-
-      <!-- Step 3: 역할 설정 -->
-      <div class="su-panel" id="panel3">
-        <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;line-height:1.7;">
-          동아리 <strong>회장(방장)</strong>으로 가입하면 동아리를 직접 개설하고 관리할 수 있습니다.<br>
-          일반 부원은 가입 후 원하는 동아리에 별도로 가입 신청하면 됩니다.
-        </p>
-
-        <label class="president-check" id="presidentCheck" onclick="togglePresident()">
-          <input type="checkbox" id="chk-president" onclick="event.stopPropagation()">
-          <div class="president-check-text">
-            <strong>회장(방장)으로 가입합니다</strong>
-            <span>체크 시 동아리 개설 및 관리자 권한이 부여됩니다.</span>
-          </div>
-        </label>
-
-        <div id="clubCreateSection" style="display:none">
-          <div class="su-field" id="field-club-name">
-            <label>개설할 동아리명 <span class="req">*</span></label>
-            <input type="text" id="inp-club-name" placeholder="동아리 이름">
-            <p class="err-txt">동아리명을 입력해 주세요.</p>
-          </div>
-          <div class="su-field">
-            <label>카테고리</label>
-            <select id="inp-club-cat">
-              <option value="학술">학술</option>
-              <option value="스포츠">스포츠</option>
-              <option value="문화/예술">문화/예술</option>
-              <option value="음악">음악</option>
-              <option value="봉사">봉사</option>
-              <option value="종교">종교</option>
-              <option value="친목">친목</option>
-            </select>
-          </div>
-          <div class="su-field">
-            <label>동아리 소개</label>
-            <input type="text" id="inp-club-desc" placeholder="한 줄 소개">
-          </div>
-        </div>
-
-        <!-- 가입 정보 요약 -->
-        <div style="background:#f8fafc;border-radius:10px;padding:16px;margin-top:8px;">
-          <p style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;">입력 정보 확인</p>
-          <div id="summaryBox" style="font-size:13px;line-height:1.9;color:var(--text);"></div>
-        </div>
-      </div>
-
-      <!-- Success -->
-      <div class="su-success" id="successPanel">
-        <div class="su-success-icon">🎉</div>
-        <h2>가입이 완료되었습니다!</h2>
-        <p id="successMsg">충북대 동아리 플랫폼에 오신 것을 환영합니다.<br>
-          웹메일로 발송된 인증 링크를 확인해 주세요.</p>
-        <a href="index.html" class="btn-next" style="text-decoration:none;padding:12px 32px;">
-          동아리 탐색하러 가기
         </a>
       </div>
+    </header>
 
-      <!-- Actions -->
-      <div class="su-actions" id="actionsBar">
-        <button class="btn-back" id="btnBack" onclick="prevStep()" style="display:none">이전</button>
-        <button class="btn-next" id="btnNext" onclick="nextStep()">다음</button>
+    <div class="su-body">
+      <div class="su-card">
+        <div class="su-card-head">
+          <h1>회원가입</h1>
+          <p>충북대학교 학생이라면 누구나 가입할 수 있습니다.</p>
+        </div>
+
+        <!-- 2단계 인디케이터 -->
+        <div class="su-steps" id="stepsBar">
+          <div class="su-step active" id="stepTab1">
+            <span class="su-step-num">1</span>기본 정보
+          </div>
+          <div class="su-step" id="stepTab2">
+            <span class="su-step-num">2</span>역할 설정
+          </div>
+        </div>
+
+        <!-- ── Step 1: 기본 정보 + 이메일/비밀번호 ── -->
+        <div class="su-panel active" id="panel1">
+          <div class="su-field" id="field-name">
+            <label>이름 <span class="req">*</span></label>
+            <input type="text" id="inp-name" placeholder="홍길동" autocomplete="name">
+            <p class="err-txt">이름을 입력해 주세요.</p>
+          </div>
+
+          <div class="su-field" id="field-student-id">
+            <label>학번 <span class="req">*</span></label>
+            <input type="text" id="inp-student-id" placeholder="2024123456" maxlength="10">
+            <p class="hint">10자리 학번을 입력해 주세요.</p>
+            <p class="err-txt">올바른 학번(10자리)을 입력해 주세요.</p>
+          </div>
+
+          <div class="su-field" id="field-dept">
+            <label>학과 <span class="req">*</span></label>
+            <button type="button" class="dept-trigger" id="deptTrigger" onclick="openDept()">
+              <span id="deptTriggerText">학과를 선택해 주세요</span>
+              <span class="arrow">▼</span>
+            </button>
+            <p class="err-txt">학과를 선택해 주세요.</p>
+          </div>
+
+          <div class="su-field" id="field-contact">
+            <label>연락처 <span class="req">*</span></label>
+            <input type="tel" id="inp-contact" placeholder="010-0000-0000">
+            <p class="err-txt">연락처를 입력해 주세요.</p>
+          </div>
+
+          <div class="su-field" id="field-email">
+            <label>이메일 <span class="req">*</span></label>
+            <input type="email" id="inp-email" placeholder="example@email.com" autocomplete="email">
+            <p class="hint">로그인에 사용할 이메일 주소를 입력해 주세요.</p>
+            <p class="err-txt">올바른 이메일 형식을 입력해 주세요.</p>
+          </div>
+
+          <div class="su-field" id="field-pw">
+            <label>비밀번호 <span class="req">*</span></label>
+            <input type="password" id="inp-pw" placeholder="8자 이상" autocomplete="new-password">
+            <p class="hint">영문, 숫자를 포함하여 8자 이상 입력해 주세요.</p>
+            <p class="err-txt">비밀번호를 8자 이상 입력해 주세요.</p>
+          </div>
+
+          <div class="su-field" id="field-pw2">
+            <label>비밀번호 확인 <span class="req">*</span></label>
+            <input type="password" id="inp-pw2" placeholder="비밀번호 재입력" autocomplete="new-password">
+            <p class="err-txt">비밀번호가 일치하지 않습니다.</p>
+          </div>
+        </div>
+
+        <!-- ── Step 2: 역할 설정 ── -->
+        <div class="su-panel" id="panel2">
+          <p style="font-size:14px;color:var(--text-muted);margin-bottom:20px;line-height:1.7;">
+            동아리 <strong>회장(방장)</strong>으로 가입하면 동아리를 직접 개설하고 관리할 수 있습니다.<br>
+            일반 부원은 가입 후 원하는 동아리에 별도로 가입 신청하면 됩니다.
+          </p>
+
+          <!-- onchange만 사용 — label 클릭이 체크박스를 한 번만 토글하도록 수정 -->
+          <label class="president-check" id="presidentCheck" for="chk-president">
+            <input type="checkbox" id="chk-president" onchange="onPresidentChange()">
+            <div class="president-check-text">
+              <strong>회장(방장)으로 가입합니다</strong>
+              <span>체크 시 동아리 개설 및 관리자 권한이 부여됩니다.</span>
+            </div>
+          </label>
+
+          <div id="clubCreateSection" style="display:none">
+            <div class="su-field" id="field-pres-code">
+              <label>회장 인증 코드 <span class="req">*</span></label>
+              <input type="text" id="inp-pres-code" placeholder="운영진으로부터 발급받은 코드 입력">
+              <p class="hint">관리자로부터 발급받은 코드를 입력하세요.</p>
+              <p class="err-txt">인증 코드가 올바르지 않습니다.</p>
+            </div>
+          </div>
+
+          <!-- 가입 정보 요약 -->
+          <div style="background:#f8fafc;border-radius:10px;padding:16px;margin-top:8px;">
+            <p style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;">입력 정보 확인</p>
+            <div id="summaryBox" style="font-size:13px;line-height:1.9;color:var(--text);"></div>
+          </div>
+        </div>
+
+        <!-- ── 성공 화면 ── -->
+        <div class="su-success" id="successPanel">
+          <div class="su-success-icon">🎉</div>
+          <h2>가입이 완료되었습니다!</h2>
+          <p id="successMsg">충북대 동아리 플랫폼에 오신 것을 환영합니다.</p>
+          <a href="login.html" onclick="window.location.href='login.html'" class="btn-next"
+            style="text-decoration:none;padding:12px 32px;display:inline-block;cursor:pointer;">
+            로그인하러 가기
+          </a>
+        </div>
+
+        <!-- ── 버튼 영역 ── -->
+        <div class="su-actions" id="actionsBar">
+          <button class="btn-back" id="btnBack" onclick="prevStep()" style="display:none">이전</button>
+          <button class="btn-next" id="btnNext" onclick="nextStep()">다음</button>
+        </div>
+
+        <p class="su-login-link" id="loginLinkWrap">
+          이미 계정이 있으신가요?
+          <a href="login.html" onclick="window.location.href='login.html'" style="cursor:pointer;">로그인</a>
+        </p>
       </div>
-
-      <p class="su-login-link" id="loginLinkWrap">
-        이미 계정이 있으신가요? <a href="index.html">로그인</a>
-      </p>
     </div>
   </div>
-</div>
 
-<!-- Department Bottom Sheet -->
-<div class="dept-overlay" id="deptOverlay" onclick="handleDeptOverlay(event)">
-  <div class="dept-sheet">
-    <div class="dept-sheet-head">
-      <h3>학과 선택</h3>
-      <button class="dept-close" onclick="closeDept()">&#x2715;</button>
+  <div class="toast" id="toast"></div>
+
+  <!-- 학과 선택 모달 -->
+  <div class="dept-overlay" id="deptOverlay" onclick="handleDeptOverlay(event)">
+    <div class="dept-sheet">
+      <div class="dept-sheet-head">
+        <h3>학과 선택</h3>
+        <button class="dept-close" onclick="closeDept()">&#x2715;</button>
+      </div>
+      <div class="dept-search-wrap">
+        <input class="dept-search" type="text" id="deptSearch" placeholder="학과명 검색..." oninput="filterDept()">
+      </div>
+      <div class="dept-list" id="deptList"></div>
     </div>
-    <div class="dept-search-wrap">
-      <input class="dept-search" type="text" id="deptSearch"
-             placeholder="학과명 검색..." oninput="filterDept()">
-    </div>
-    <div class="dept-list" id="deptList"></div>
   </div>
-</div>
 
-<script>
-'use strict';
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    'use strict';
 
-// ── Data ────────────────────────────────────────────────────
-const DEPARTMENTS = [
-  { college:'인문대학',       names:['국어국문학과','영어영문학과','중어중문학과','독어독문학과','불어불문학과','철학과','사학과','고고미술사학과'] },
-  { college:'사회과학대학',   names:['사회학과','행정학과','정치외교학과','심리학과','사회복지학과','도시공학과'] },
-  { college:'자연과학대학',   names:['수학과','통계학과','물리학과','화학과','지구환경과학과','천문우주학과'] },
-  { college:'경영대학',       names:['경영학부','경영정보학과','무역학과','회계학과'] },
-  { college:'공과대학',       names:['토목공학부','건축학과','환경공학과','화학공학과','기계공학부','재료공학과','안전공학과'] },
-  { college:'전자정보대학',   names:['전기공학부','전자공학부','소프트웨어학부','정보통신공학부','컴퓨터공학과','제어로봇공학과'] },
-  { college:'농업생명환경대학',names:['식물자원학과','축산학과','환경생태학과','농업경제학과','바이오시스템공학과','식품공학과'] },
-  { college:'사범대학',       names:['교육학과','윤리교육과','역사교육과','지리교육과','수학교육과','물리교육과','화학교육과','생물교육과','체육교육과','음악교육과','미술교육과'] },
-  { college:'의과대학',       names:['의학과'] },
-  { college:'약학대학',       names:['약학과','제약학과'] },
-  { college:'생활과학대학',   names:['식품영양학과','아동복지학과','생활과학부'] },
-  { college:'수의과대학',     names:['수의학과'] },
-  { college:'예술대학',       names:['디자인학과','조형예술학과','음악학과'] },
-  { college:'법과대학',       names:['법학부'] }
-];
+    // ── Supabase ─────────────────────────────────────────────────
+    const SUPABASE_URL = 'https://lgnatvpxuguiaaisjtlb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxnbmF0dnB4dWd1aWFhaXNqdGxiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3NzU1MDIsImV4cCI6MjA5NTM1MTUwMn0.40yc24iWZvGCZhIfJzfxEcwTD5yzuX2-7cOS7oxRGiA';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// ── State ───────────────────────────────────────────────────
-let currentStep = 1;
-let selectedDept = '';
-let emailVerified = false;
-let mockCode = '';  // 실제 서비스: Supabase Edge Function으로 교체
+    // ── 학과 목록 (폴백 하드코딩 + DB 동기화) ────────────────────
+    let DEPARTMENTS = [
+      { college: '인문대학', names: ['국어국문학과', '영어영문학과', '중어중문학과', '독어독문학과', '불어불문학과', '철학과', '사학과', '고고미술사학과'] },
+      { college: '사회과학대학', names: ['사회학과', '행정학과', '정치외교학과', '심리학과', '사회복지학과', '도시공학과'] },
+      { college: '자연과학대학', names: ['수학과', '통계학과', '물리학과', '화학과', '지구환경과학과', '천문우주학과'] },
+      { college: '경영대학', names: ['경영학부', '경영정보학과', '무역학과', '회계학과'] },
+      { college: '공과대학', names: ['토목공학부', '건축학과', '환경공학과', '화학공학과', '기계공학부', '재료공학과', '안전공학과'] },
+      { college: '전자정보대학', names: ['전기공학부', '전자공학부', '소프트웨어학부', '정보통신공학부', '컴퓨터공학과', '제어로봇공학과'] },
+      { college: '농업생명환경대학', names: ['식물자원학과', '축산학과', '환경생태학과', '농업경제학과', '바이오시스템공학과', '식품공학과'] },
+      { college: '사범대학', names: ['교육학과', '윤리교육과', '역사교육과', '지리교육과', '수학교육과', '물리교육과', '화학교육과', '생물교육과', '체육교육과', '음악교육과', '미술교육과'] },
+      { college: '의과대학', names: ['의학과', '간호학과'] },
+      { college: '약학대학', names: ['약학과', '제약학과'] },
+      { college: '생활과학대학', names: ['식품영양학과', '아동복지학과', '생활과학부'] },
+      { college: '수의과대학', names: ['수의학과'] },
+      { college: '예술대학', names: ['디자인학과', '조형예술학과', '음악학과'] },
+      { college: '법과대학', names: ['법학부'] }
+    ];
 
-// ── Steps ───────────────────────────────────────────────────
-function nextStep() {
-  if (!validateStep(currentStep)) return;
-  if (currentStep === 3) { submitForm(); return; }
-  currentStep++;
-  renderStep();
-}
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderDeptList(''); // 하드코딩으로 즉시 렌더링
 
-function prevStep() {
-  if (currentStep <= 1) return;
-  currentStep--;
-  renderStep();
-}
+      const { data, error } = await sb.from('departments').select('college, name').order('id');
+      if (!error && data && data.length > 0) {
+        const map = {};
+        data.forEach(({ college, name }) => {
+          if (!map[college]) map[college] = [];
+          map[college].push(name);
+        });
+        DEPARTMENTS = Object.entries(map).map(([college, names]) => ({ college, names }));
+        renderDeptList('');
+      }
+    });
 
-function renderStep() {
-  document.querySelectorAll('.su-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.su-step').forEach((t, i) => {
-    t.classList.remove('active','done');
-    if (i + 1 < currentStep) t.classList.add('done');
-    if (i + 1 === currentStep) t.classList.add('active');
-  });
-  const panel = document.getElementById('panel' + currentStep);
-  if (panel) panel.classList.add('active');
+    // ── State ────────────────────────────────────────────────────
+    let currentStep = 1;
+    let selectedDept = '';
 
-  document.getElementById('btnBack').style.display = currentStep > 1 ? '' : 'none';
-  document.getElementById('btnNext').textContent = currentStep === 3 ? '가입 완료' : '다음';
-
-  if (currentStep === 3) renderSummary();
-}
-
-// ── Validation ──────────────────────────────────────────────
-function clearErrors() {
-  document.querySelectorAll('.su-field.has-error').forEach(f => f.classList.remove('has-error'));
-}
-
-function setError(fieldId) {
-  document.getElementById(fieldId).classList.add('has-error');
-}
-
-function validateStep(step) {
-  clearErrors();
-  let ok = true;
-
-  if (step === 1) {
-    if (!document.getElementById('inp-name').value.trim()) { setError('field-name'); ok = false; }
-    const sid = document.getElementById('inp-student-id').value.trim();
-    if (!/^\d{10}$/.test(sid)) { setError('field-student-id'); ok = false; }
-    if (!selectedDept) { setError('field-dept'); ok = false; }
-    if (!document.getElementById('inp-contact').value.trim()) { setError('field-contact'); ok = false; }
-  }
-
-  if (step === 2) {
-    const email = document.getElementById('inp-email').value.trim();
-    if (!email.endsWith('@chungbuk.ac.kr')) { setError('field-email'); ok = false; }
-    if (!emailVerified) {
-      document.getElementById('field-code').style.display = '';
-      setError('field-code');
-      ok = false;
+    // ── Steps (2단계) ────────────────────────────────────────────
+    function nextStep() {
+      if (!validateStep(currentStep)) return;
+      if (currentStep === 2) { submitForm(); return; }
+      currentStep++;
+      renderStep();
     }
-    const pw  = document.getElementById('inp-pw').value;
-    const pw2 = document.getElementById('inp-pw2').value;
-    if (pw.length < 8) { ok = false; }
-    if (pw !== pw2) { setError('field-pw2'); ok = false; }
-  }
 
-  if (step === 3) {
-    const isPresident = document.getElementById('chk-president').checked;
-    if (isPresident && !document.getElementById('inp-club-name').value.trim()) {
-      setError('field-club-name'); ok = false;
+    function prevStep() {
+      if (currentStep <= 1) return;
+      currentStep--;
+      renderStep();
     }
-  }
 
-  return ok;
-}
+    function renderStep() {
+      document.querySelectorAll('.su-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.su-step').forEach((t, i) => {
+        t.classList.remove('active', 'done');
+        if (i + 1 < currentStep) t.classList.add('done');
+        if (i + 1 === currentStep) t.classList.add('active');
+      });
+      const panel = document.getElementById('panel' + currentStep);
+      if (panel) panel.classList.add('active');
 
-// ── Email verify (mock) ──────────────────────────────────────
-function onEmailInput() {
-  const email = document.getElementById('inp-email').value.trim();
-  document.getElementById('btnSendCode').disabled = !email.endsWith('@chungbuk.ac.kr');
-}
+      document.getElementById('btnBack').style.display = currentStep > 1 ? '' : 'none';
+      document.getElementById('btnNext').textContent = currentStep === 2 ? '가입 완료' : '다음';
 
-function sendVerifyCode() {
-  const codeField = document.getElementById('field-code');
-  codeField.style.display = '';
-  mockCode = String(Math.floor(100000 + Math.random() * 900000));
-  /* 실제 서비스: Supabase Edge Function 호출로 교체
-     await supabase.functions.invoke('send-verify-email', { body: { email } }) */
-  alert(`[개발 테스트] 인증코드: ${mockCode}\n(실서비스에서는 웹메일로 발송됩니다.)`);
-  document.getElementById('btnSendCode').textContent = '재전송';
-  document.getElementById('verifyStatus').innerHTML = '<span class="verify-badge pending">⏳ 인증 대기중</span>';
-}
+      if (currentStep === 2) renderSummary();
+    }
 
-function checkCode() {
-  const input = document.getElementById('inp-code').value.trim();
-  if (input === mockCode) {
-    emailVerified = true;
-    document.getElementById('verifyStatus').innerHTML = '<span class="verify-badge ok">✓ 인증 완료</span>';
-    document.getElementById('field-code').classList.remove('has-error');
-    document.getElementById('inp-code').disabled = true;
-    document.getElementById('btnVerify').disabled = true;
-  } else {
-    document.getElementById('field-code').classList.add('has-error');
-  }
-}
+    // ── Validation ───────────────────────────────────────────────
+    function clearErrors() {
+      document.querySelectorAll('.su-field.has-error').forEach(f => f.classList.remove('has-error'));
+    }
 
-// ── President toggle ─────────────────────────────────────────
-function togglePresident() {
-  const chk = document.getElementById('chk-president');
-  chk.checked = !chk.checked;
-  document.getElementById('clubCreateSection').style.display = chk.checked ? '' : 'none';
-}
+    function setError(fieldId) {
+      document.getElementById(fieldId).classList.add('has-error');
+    }
 
-// ── Summary ──────────────────────────────────────────────────
-function renderSummary() {
-  const isPresident = document.getElementById('chk-president').checked;
-  document.getElementById('summaryBox').innerHTML = `
+    function validateStep(step) {
+      clearErrors();
+      let ok = true;
+
+      if (step === 1) {
+        if (!document.getElementById('inp-name').value.trim()) { setError('field-name'); ok = false; }
+
+        const sid = document.getElementById('inp-student-id').value.trim();
+        if (!/^\d{10}$/.test(sid)) { setError('field-student-id'); ok = false; }
+
+        if (!selectedDept) { setError('field-dept'); ok = false; }
+
+        if (!document.getElementById('inp-contact').value.trim()) { setError('field-contact'); ok = false; }
+
+        const email = document.getElementById('inp-email').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('field-email'); ok = false; }
+
+        const pw = document.getElementById('inp-pw').value;
+        const pw2 = document.getElementById('inp-pw2').value;
+        if (pw.length < 8) { setError('field-pw'); ok = false; }
+        if (pw !== pw2) { setError('field-pw2'); ok = false; }
+      }
+
+      if (step === 2) {
+        const isPresident = document.getElementById('chk-president').checked;
+        if (isPresident) {
+          if (document.getElementById('inp-pres-code').value.trim() !== 'cbnu') {
+            setError('field-pres-code'); ok = false;
+          }
+        }
+      }
+
+      return ok;
+    }
+
+    // ── President toggle (onchange 기반 — 이중토글 버그 제거) ──────
+    function onPresidentChange() {
+      const isPresident = document.getElementById('chk-president').checked;
+      document.getElementById('clubCreateSection').style.display = isPresident ? '' : 'none';
+      renderSummary(); // 역할 텍스트 즉시 갱신
+    }
+
+    // ── Summary ──────────────────────────────────────────────────
+    function renderSummary() {
+      const isPresident = document.getElementById('chk-president').checked;
+      document.getElementById('summaryBox').innerHTML = `
     <div>이름: <strong>${esc(document.getElementById('inp-name').value.trim())}</strong></div>
     <div>학번: <strong>${esc(document.getElementById('inp-student-id').value.trim())}</strong></div>
     <div>학과: <strong>${esc(selectedDept)}</strong></div>
     <div>연락처: <strong>${esc(document.getElementById('inp-contact').value.trim())}</strong></div>
-    <div>웹메일: <strong>${esc(document.getElementById('inp-email').value.trim())}</strong></div>
+    <div>이메일: <strong>${esc(document.getElementById('inp-email').value.trim())}</strong></div>
     <div>역할: <strong>${isPresident ? '회장(방장)' : '일반 부원'}</strong></div>
-    ${isPresident ? `<div>개설 동아리: <strong>${esc(document.getElementById('inp-club-name').value.trim())}</strong></div>` : ''}
   `;
-}
+    }
 
-// ── Submit ───────────────────────────────────────────────────
-function submitForm() {
-  const user = {
-    id: 'user_' + Date.now(),
-    name: document.getElementById('inp-name').value.trim(),
-    studentId: document.getElementById('inp-student-id').value.trim(),
-    department: selectedDept,
-    contact: document.getElementById('inp-contact').value.trim(),
-    email: document.getElementById('inp-email').value.trim(),
-    isPresident: document.getElementById('chk-president').checked,
-    emailVerified
-  };
+    // ── Submit ───────────────────────────────────────────────────
+    async function submitForm() {
+      // ── 1. 버튼 비활성화 전 방어 검사 (id 확인: inp-student-id) ──
+      const name = document.getElementById('inp-name').value.trim();
+      const studentId = document.getElementById('inp-student-id').value.trim();
+      const email = document.getElementById('inp-email').value.trim();
+      const contact = document.getElementById('inp-contact').value.trim();
+      const pw = document.getElementById('inp-pw').value;
+      const isPresident = document.getElementById('chk-president').checked;
 
-  /* 실제 서비스: supabase.auth.signUp() + users 테이블 INSERT */
-  localStorage.setItem('cbnu_current_user', JSON.stringify(user));
+      if (!name) { showToast('이름이 비어 있습니다. 1단계를 확인해 주세요.'); return; }
+      if (!studentId || !/^\d{10}$/.test(studentId)) {
+        showToast('학번이 올바르지 않습니다(10자리 숫자). 1단계를 확인해 주세요.'); return;
+      }
+      if (!email) { showToast('이메일이 비어 있습니다. 1단계를 확인해 주세요.'); return; }
+      if (!contact) { showToast('연락처가 비어 있습니다. 1단계를 확인해 주세요.'); return; }
+      if (!selectedDept) { showToast('학과를 선택해 주세요. 1단계를 확인해 주세요.'); return; }
 
-  if (user.isPresident) {
-    const club = {
-      id: 'club_' + Date.now(),
-      name: document.getElementById('inp-club-name').value.trim(),
-      category: document.getElementById('inp-club-cat').value,
-      description: document.getElementById('inp-club-desc').value.trim(),
-      presidentId: user.id
-    };
-    const existingClubs = JSON.parse(localStorage.getItem('cbnu_user_clubs') || '[]');
-    existingClubs.push(club);
-    localStorage.setItem('cbnu_user_clubs', JSON.stringify(existingClubs));
-    localStorage.setItem('cbnu_current_club', JSON.stringify(club));
-  }
+      const btnNext = document.getElementById('btnNext');
+      btnNext.disabled = true;
+      btnNext.textContent = '처리 중...';
 
-  document.getElementById('stepsBar').style.display = 'none';
-  document.querySelectorAll('.su-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('actionsBar').style.display = 'none';
-  document.getElementById('loginLinkWrap').style.display = 'none';
-  document.getElementById('successPanel').classList.add('active');
-  if (user.isPresident) {
-    document.getElementById('successMsg').innerHTML =
-      `동아리 <strong>${esc(document.getElementById('inp-club-name').value.trim())}</strong>가 개설되었습니다.<br>대시보드에서 부원 관리를 시작해 보세요.`;
-    setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
-  }
-}
+      try {
+        // ── 2. Supabase Auth 계정 생성 ──
+        const { data: { user }, error: signUpError } = await sb.auth.signUp({ email, password: pw });
+        if (signUpError) throw signUpError;
+        if (!user) throw new Error('계정 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.');
 
-// ── Department Sheet ─────────────────────────────────────────
-function openDept() {
-  renderDeptList('');
-  document.getElementById('deptSearch').value = '';
-  document.getElementById('deptOverlay').classList.add('open');
-  setTimeout(() => document.getElementById('deptSearch').focus(), 150);
-}
+        // ── 3. users 테이블 UPSERT (재시도 시 중복 에러 방지) ──
+        const { error: userError } = await sb.from('users').upsert({
+          id: user.id,
+          email,
+          name,
+          student_id: studentId,
+          department: selectedDept,
+          contact,
+          email_verified: false,
+          is_president: isPresident,
+        }, { onConflict: 'id' });
+        if (userError) throw userError;
 
-function closeDept() {
-  document.getElementById('deptOverlay').classList.remove('open');
-}
+        // ── 4. 회장이면 clubs + club_members INSERT ──
+        if (isPresident) {
+          const { data: club, error: clubError } = await sb.from('clubs').insert({
+            name: '',
+            category: '',
+            description: '',
+            president_id: user.id,
+          }).select().single();
+          if (clubError) throw clubError;
 
-function handleDeptOverlay(e) {
-  if (e.target === document.getElementById('deptOverlay')) closeDept();
-}
+          const { error: memberError } = await sb.from('club_members').insert({
+            club_id: club.id,
+            user_id: user.id,
+            role: 'president',
+            status: 'approved',
+          });
+          if (memberError) throw memberError;
+        }
 
-function filterDept() {
-  renderDeptList(document.getElementById('deptSearch').value.trim().toLowerCase());
-}
+        // ── 5. 성공 화면 ──
+        document.getElementById('stepsBar').style.display = 'none';
+        document.getElementById('actionsBar').style.display = 'none';
+        document.getElementById('loginLinkWrap').style.display = 'none';
+        document.querySelectorAll('.su-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('successPanel').classList.add('active');
 
-function renderDeptList(q) {
-  const list = document.getElementById('deptList');
-  let html = '';
-  DEPARTMENTS.forEach(g => {
-    const items = q ? g.names.filter(n => n.toLowerCase().includes(q) || g.college.toLowerCase().includes(q)) : g.names;
-    if (!items.length) return;
-    html += `<div class="dept-college">${esc(g.college)}</div>`;
-    items.forEach(name => {
-      const sel = name === selectedDept ? 'selected' : '';
-      html += `<div class="dept-item ${sel}" onclick="selectDept('${esc(name)}')">${esc(name)}</div>`;
-    });
-  });
-  list.innerHTML = html || '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">검색 결과가 없습니다.</div>';
-}
+        if (isPresident) {
+          document.getElementById('successMsg').innerHTML =
+            `동아리가 개설되었습니다.<br>로그인 후 대시보드에서 부원 관리를 시작해 보세요.`;
+        }
 
-function selectDept(name) {
-  selectedDept = name;
-  const trigger = document.getElementById('deptTrigger');
-  trigger.querySelector('#deptTriggerText').textContent = name;
-  trigger.classList.add('selected');
-  document.getElementById('field-dept').classList.remove('has-error');
-  closeDept();
-}
+      } catch (err) {
+        console.error('가입 오류:', err);
+        showToast(resolveSignUpError(err.message));
+        btnNext.disabled = false;
+        btnNext.textContent = '가입 완료';
+      }
+    }
 
-// ── Util ─────────────────────────────────────────────────────
-function esc(s) {
-  return String(s || '')
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
-}
-</script>
+    function resolveSignUpError(msg) {
+      if (!msg) return '알 수 없는 오류입니다.';
+      const m = msg.toLowerCase();
+      if (m.includes('user already registered') || m.includes('already been registered'))
+        return '이미 가입된 이메일입니다. 로그인 페이지로 이동해 주세요.';
+      if (m.includes('student_id') || m.includes('users_student_id'))
+        return '이미 사용 중인 학번입니다. 이미 가입했다면 로그인해 주세요.';
+      if (m.includes('password'))
+        return '비밀번호가 너무 짧거나 형식이 올바르지 않습니다.';
+      if (m.includes('email'))
+        return '이메일 형식이 올바르지 않습니다.';
+      return msg;
+    }
+
+    // ── Dept Sheet ───────────────────────────────────────────────
+    function openDept() {
+      renderDeptList('');
+      document.getElementById('deptSearch').value = '';
+      document.getElementById('deptOverlay').classList.add('open');
+      setTimeout(() => document.getElementById('deptSearch').focus(), 150);
+    }
+
+    function closeDept() {
+      document.getElementById('deptOverlay').classList.remove('open');
+    }
+
+    function handleDeptOverlay(e) {
+      if (e.target === document.getElementById('deptOverlay')) closeDept();
+    }
+
+    function filterDept() {
+      renderDeptList(document.getElementById('deptSearch').value.trim().toLowerCase());
+    }
+
+    function renderDeptList(q) {
+      const list = document.getElementById('deptList');
+      let html = '';
+      DEPARTMENTS.forEach(g => {
+        const items = q
+          ? g.names.filter(n => n.toLowerCase().includes(q) || g.college.toLowerCase().includes(q))
+          : g.names;
+        if (!items.length) return;
+        html += `<div class="dept-college">${esc(g.college)}</div>`;
+        items.forEach(name => {
+          const sel = name === selectedDept ? 'selected' : '';
+          html += `<div class="dept-item ${sel}" onclick="selectDept('${esc(name)}')">${esc(name)}</div>`;
+        });
+      });
+      list.innerHTML = html || '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">검색 결과가 없습니다.</div>';
+    }
+
+    function selectDept(name) {
+      selectedDept = name;
+      const trigger = document.getElementById('deptTrigger');
+      trigger.querySelector('#deptTriggerText').textContent = name;
+      trigger.classList.add('selected');
+      document.getElementById('field-dept').classList.remove('has-error');
+      closeDept();
+    }
+
+    // ── Toast ────────────────────────────────────────────────────
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    // ── Util ─────────────────────────────────────────────────────
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+  </script>
 </body>
+
 </html>

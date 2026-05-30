@@ -3,7 +3,7 @@
 // ── Supabase Client ────────────────────────────────────
 const SUPABASE_URL = 'https://lgnatvpxuguiaaisjtlb.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxnbmF0dnB4dWd1aWFhaXNqdGxiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3NzU1MDIsImV4cCI6MjA5NTM1MTUwMn0.40yc24iWZvGCZhIfJzfxEcwTD5yzuX2-7cOS7oxRGiA';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ── State ──────────────────────────────────────────────
 let clubs = [];
@@ -40,7 +40,7 @@ function showToast(msg) {
 
 // ── Data Fetch ─────────────────────────────────────────
 async function fetchClubs() {
-  const { data, error } = await supabase.from('clubs').select('*');
+  const { data, error } = await sb.from('clubs').select('*');
   if (error) {
     console.error('clubs 조회 오류:', error);
     showToast('동아리 목록을 불러오지 못했습니다.');
@@ -56,8 +56,8 @@ function getFiltered() {
     const matchCat = currentCategory === 'all' || c.category === currentCategory;
     const matchQ = !q ||
       c.name.toLowerCase().includes(q) ||
-      c.description.toLowerCase().includes(q) ||
-      c.department.toLowerCase().includes(q);
+      (c.description || '').toLowerCase().includes(q) ||
+      (c.department || '').toLowerCase().includes(q);
     return matchCat && matchQ;
   });
 }
@@ -86,15 +86,16 @@ function renderClubs() {
     return;
   }
 
+  // UUID는 문자열이므로 onclick에 단따옴표로 감싼다
   grid.innerHTML = list.map(c => `
-    <div class="card" onclick="showDetail(${c.id})">
+    <div class="card" onclick="showDetail('${esc(c.id)}')">
       <div class="card-top">
         ${catBadge(c.category)}
         ${recBadge(c.recruiting)}
       </div>
       <div class="card-name">${esc(c.name)}</div>
-      <div class="card-dept">${esc(c.department)}</div>
-      <div class="card-desc">${esc(c.description)}</div>
+      <div class="card-dept">${esc(c.department || '')}</div>
+      <div class="card-desc">${esc(c.description || '')}</div>
       <div class="card-footer">
         <span>회원 ${esc(String(c.members || '-'))}명</span>
         <span>창설 ${esc(String(c.founded || '-'))}년</span>
@@ -113,11 +114,11 @@ function renderAdminList() {
     <div class="admin-row">
       <div class="admin-row-info">
         <div class="admin-row-name">${esc(c.name)}</div>
-        <div class="admin-row-meta">${esc(c.category)} · ${esc(c.department)} · ${c.recruiting ? '모집중' : '모집마감'}</div>
+        <div class="admin-row-meta">${esc(c.category)} · ${esc(c.department || '')} · ${c.recruiting ? '모집중' : '모집마감'}</div>
       </div>
       <div class="admin-row-acts">
-        <button class="btn-edit" onclick="openFormEdit(${c.id})">수정</button>
-        <button class="btn-del"  onclick="deleteClub(${c.id})">삭제</button>
+        <button class="btn-edit" onclick="openFormEdit('${esc(c.id)}')">수정</button>
+        <button class="btn-del"  onclick="deleteClub('${esc(c.id)}')">삭제</button>
       </div>
     </div>
   `).join('');
@@ -134,8 +135,8 @@ function showDetail(id) {
       ${recBadge(c.recruiting)}
     </div>
     <div class="detail-name">${esc(c.name)}</div>
-    <div class="detail-dept">소속: ${esc(c.department)}</div>
-    <div class="detail-desc">${esc(c.description)}</div>
+    <div class="detail-dept">소속: ${esc(c.department || '')}</div>
+    <div class="detail-desc">${esc(c.description || '')}</div>
     <div class="detail-grid">
       <div class="detail-item">
         <div class="di-label">회원 수</div>
@@ -162,15 +163,16 @@ async function openAdminLogin() {
     return;
   }
 
-  const { data: { user }, error: authErr } = await supabase.auth.getUser();
+  const { data: { user }, error: authErr } = await sb.auth.getUser();
   if (authErr || !user) {
     showToast('로그인이 필요합니다.');
     return;
   }
 
-  const { data: userData, error: userErr } = await supabase
+  // users 테이블의 is_president 컬럼으로 회장 권한 확인
+  const { data: userData, error: userErr } = await sb
     .from('users')
-    .select('role')
+    .select('is_president')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -180,7 +182,7 @@ async function openAdminLogin() {
     return;
   }
 
-  if (userData?.role !== 'president') {
+  if (!userData?.is_president) {
     showToast('관리자(회장) 권한이 없습니다.');
     return;
   }
@@ -219,9 +221,9 @@ function openFormEdit(id) {
   document.getElementById('fId').value = c.id;
   document.getElementById('fName').value = c.name;
   document.getElementById('fCat').value = c.category;
-  document.getElementById('fDept').value = c.department;
+  document.getElementById('fDept').value = c.department || '';
   document.getElementById('fMembers').value = c.members || '';
-  document.getElementById('fDesc').value = c.description;
+  document.getElementById('fDesc').value = c.description || '';
   document.getElementById('fContact').value = c.contact || '';
   document.getElementById('fFounded').value = c.founded || '';
   document.getElementById('fRecruiting').checked = !!c.recruiting;
@@ -230,24 +232,24 @@ function openFormEdit(id) {
 
 async function saveClub(e) {
   e.preventDefault();
-  const id = document.getElementById('fId').value;
+  const id = document.getElementById('fId').value; // UUID 문자열 (수정) 또는 '' (추가)
   const payload = {
-    name:        document.getElementById('fName').value.trim(),
-    category:    document.getElementById('fCat').value,
-    department:  document.getElementById('fDept').value,
-    members:     parseInt(document.getElementById('fMembers').value) || 0,
+    name: document.getElementById('fName').value.trim(),
+    category: document.getElementById('fCat').value,
+    department: document.getElementById('fDept').value,
+    members: parseInt(document.getElementById('fMembers').value) || 0,
     description: document.getElementById('fDesc').value.trim(),
-    contact:     document.getElementById('fContact').value.trim(),
-    founded:     document.getElementById('fFounded').value.trim(),
-    recruiting:  document.getElementById('fRecruiting').checked,
+    contact: document.getElementById('fContact').value.trim(),
+    founded: document.getElementById('fFounded').value.trim(),
+    recruiting: document.getElementById('fRecruiting').checked,
   };
 
   let error;
   if (id) {
-    ({ error } = await supabase.from('clubs').update(payload).eq('id', parseInt(id)));
+    ({ error } = await sb.from('clubs').update(payload).eq('id', id));
     if (!error) showToast('동아리 정보가 수정되었습니다.');
   } else {
-    ({ error } = await supabase.from('clubs').insert(payload));
+    ({ error } = await sb.from('clubs').insert(payload));
     if (!error) showToast('새 동아리가 추가되었습니다.');
   }
 
@@ -268,7 +270,7 @@ async function deleteClub(id) {
   if (!c) return;
   if (!confirm(`"${c.name}" 동아리를 삭제하시겠습니까?`)) return;
 
-  const { error } = await supabase.from('clubs').delete().eq('id', id);
+  const { error } = await sb.from('clubs').delete().eq('id', id);
   if (error) {
     console.error('deleteClub 오류:', error);
     showToast('삭제 중 오류가 발생했습니다.');
