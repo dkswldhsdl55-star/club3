@@ -695,6 +695,117 @@
     }
 
     /* ── Sub Groups ──────────────────────────────────────── */
+    /* ── Post Actions & Comments ───────────────────────── */
+    .post-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .post-edit-form input,
+    .post-edit-form textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .post-edit-form input:focus,
+    .post-edit-form textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .post-edit-form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .comment-section {
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+      padding-top: 16px;
+    }
+
+    .comment-section h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .comment-item {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .comment-item:last-child {
+      border-bottom: none;
+    }
+
+    .comment-author {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .comment-secret-text {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .comment-form textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 56px;
+      outline: none;
+      box-sizing: border-box;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .comment-form textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .comment-form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .db-modal-post {
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .notice-item-row {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .notice-item-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
     /* ── Modal ───────────────────────────────────────────── */
     .db-overlay {
       display: none;
@@ -931,8 +1042,8 @@
           <div class="db-nav-item" data-view="poll" onclick="switchView('poll',this)">
             <span class="db-nav-icon">📊</span> 수요조사
           </div>
-          <div class="db-nav-item admin-only" data-view="finance" onclick="switchView('finance',this)">
-            <span class="db-nav-icon">💰</span> 회비 관리
+          <div class="db-nav-item" data-view="finance" onclick="switchView('finance',this)">
+            <span class="db-nav-icon">💰</span> 예산
           </div>
 
           <div class="db-nav-item admin-only" data-view="members" onclick="switchView('members',this)">
@@ -1010,7 +1121,7 @@
               <h2>수요조사</h2>
               <p>투표로 일정과 의견을 모아보세요.</p>
             </div>
-            <button class="btn-red" onclick="openPollModal()">+ 투표 만들기</button>
+            <button class="btn-red admin-write-btn" onclick="openPollModal()">+ 투표 만들기</button>
           </div>
           <div id="pollList" style="display:flex;flex-direction:column;gap:12px;"></div>
         </div>
@@ -1022,7 +1133,7 @@
               <h2>회비 관리</h2>
               <p>수입/지출을 투명하게 공개합니다.</p>
             </div>
-            <button class="btn-red" onclick="openFinanceModal()">+ 내역 추가</button>
+            <button class="btn-red admin-write-btn" onclick="openFinanceModal()">+ 내역 추가</button>
           </div>
 
           <div class="finance-summary" id="financeSummary"></div>
@@ -1046,14 +1157,16 @@
             </div>
           </div>
 
-          <div class="db-section-head" style="margin-top:8px;">
-            <div>
-              <h2 style="font-size:16px;">미납자 관리</h2>
+          <div id="unpaidSection">
+            <div class="db-section-head" style="margin-top:8px;">
+              <div>
+                <h2 style="font-size:16px;">미납자 관리</h2>
+              </div>
+              <button class="btn-red admin-write-btn" onclick="openDueModal()">+ 미납 등록</button>
             </div>
-            <button class="btn-red" onclick="openDueModal()">+ 미납 등록</button>
-          </div>
-          <div class="db-card">
-            <div class="unpaid-list" id="unpaidList"></div>
+            <div class="db-card">
+              <div class="unpaid-list" id="unpaidList"></div>
+            </div>
           </div>
         </div>
 
@@ -1218,6 +1331,7 @@
     let currentUser = null;
     let currentClub = null;
     let currentRole = null; // 'president' | 'officer' | 'member' | null
+    let activePostId = null;
 
     // ── Init ──────────────────────────────────────────────────────
     window.addEventListener('load', async () => {
@@ -1234,8 +1348,21 @@
 
       if (currentUser?.is_president) {
         const { data: club } = await sb
-          .from('clubs').select('*').eq('president_id', currentUser.id).single();
-        currentClub = club ?? null;
+          .from('clubs').select('*').eq('president_id', currentUser.id).maybeSingle();
+        if (club) {
+          currentClub = club;
+        } else {
+          // 가입 직후 president_id 미반영 시 club_members에서 fallback
+          const { data: mem } = await sb
+            .from('club_members')
+            .select('club_id, clubs(*)')
+            .eq('user_id', currentUser.id)
+            .eq('role', 'president')
+            .eq('status', 'approved')
+            .limit(1)
+            .maybeSingle();
+          currentClub = mem?.clubs ?? null;
+        }
         currentRole = 'president';
       } else if (currentUser) {
         const { data: membership } = await sb
@@ -1244,7 +1371,7 @@
           .eq('user_id', currentUser.id)
           .eq('status', 'approved')
           .limit(1)
-          .single();
+          .maybeSingle();
         currentClub = membership?.clubs ?? null;
         currentRole = membership?.role ?? 'member';
       }
@@ -1286,7 +1413,7 @@
 
       const { data, error } = await sb
         .from('posts')
-        .select('id, type, pinned, title, content, created_at, users!author_id(name)')
+        .select('id, type, pinned, title, content, author_id, created_at, users!author_id(name)')
         .eq('club_id', currentClub.id)
         .order('pinned', { ascending: false })
         .order('created_at', { ascending: false });
@@ -1299,6 +1426,7 @@
         pinned: p.pinned,
         title: p.title,
         content: p.content,
+        authorId: p.author_id,
         author: p.users?.name ?? '(알 수 없음)',
         date: p.created_at.split('T')[0],
       }));
@@ -1372,6 +1500,11 @@
       document.querySelectorAll('.db-nav-item.admin-only').forEach(el => {
         el.style.display = isAdmin ? '' : 'none';
       });
+      document.querySelectorAll('.admin-write-btn').forEach(el => {
+        el.style.display = isAdmin ? '' : 'none';
+      });
+      const unpaidSection = document.getElementById('unpaidSection');
+      if (unpaidSection) unpaidSection.style.display = isAdmin ? '' : 'none';
     }
 
     // ── Navigation & Utils ────────────────────────────────────────
@@ -1385,6 +1518,8 @@
 
     // ── Posts ─────────────────────────────────────────────────────
     async function submitPost(type) {
+      if (!currentClub) { showToast('소속된 동아리가 없어 글을 작성할 수 없습니다.'); return; }
+
       let title, content, postType;
       if (type === 'archive') {
         title = document.getElementById('archiveTitle').value.trim();
@@ -1397,6 +1532,7 @@
       }
 
       if (!title || !content) { showToast('제목과 내용을 입력해 주세요.'); return; }
+      if (!Array.isArray(state.posts)) state.posts = [];
 
       if (!currentClub || false) {
         state.posts.unshift({ id: Date.now(), type: postType, pinned: postType === 'notice', title, content, author: currentUser.name, date: new Date().toISOString().split('T')[0] });
@@ -1406,11 +1542,11 @@
 
       const { data, error } = await sb
         .from('posts').insert({ club_id: currentClub.id, author_id: currentUser.id, title, content, type: postType, pinned: postType === 'notice' })
-        .select('id, type, pinned, title, content, created_at, users!author_id(name)').single();
+        .select('id, type, pinned, title, content, author_id, created_at, users!author_id(name)').single();
 
       if (error) { showToast('등록 실패: ' + error.message); return; }
 
-      state.posts.unshift({ id: data.id, type: data.type, pinned: data.pinned, title: data.title, content: data.content, author: data.users?.name ?? currentUser.name, date: data.created_at.split('T')[0] });
+      state.posts.unshift({ id: data.id, type: data.type, pinned: data.pinned, title: data.title, content: data.content, authorId: data.author_id ?? currentUser.id, author: data.users?.name ?? currentUser.name, date: data.created_at.split('T')[0] });
       clearPostForm(type, postType); showToast('등록되었습니다.');
     }
 
@@ -1431,26 +1567,162 @@
 
     function renderArchive() { renderPostList('archiveList', state.posts.filter(p => p.type === 'archive')); }
 
+    function canEdit(post) {
+      return currentRole === 'president' || (currentUser && post.authorId === currentUser.id);
+    }
+
     function renderPostList(targetId, posts) {
       const el = document.getElementById(targetId);
       if (!posts.length) { el.innerHTML = '<div style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">게시물이 없습니다.</div>'; return; }
       el.innerHTML = posts.map(p => {
-        let badge = p.pinned ? '<span class="notice-pin">📌 공지</span>' : p.type === 'archive' ? '<span class="notice-type-badge notice-type-archive">자료실</span>' : '<span class="notice-type-badge notice-type-general">일반</span>';
-        // 여기에 onclick 이벤트를 달았습니다!
-        return `<div class="notice-item" onclick="openPost(${p.id})">${badge}<div class="notice-body"><div class="notice-title">${esc(p.title)}</div><div class="notice-meta">${esc(p.author)} · ${esc(p.date)}</div></div></div>`;
+        const badge = p.pinned ? '<span class="notice-pin">📌 공지</span>' : p.type === 'archive' ? '<span class="notice-type-badge notice-type-archive">자료실</span>' : '<span class="notice-type-badge notice-type-general">일반</span>';
+        const actions = canEdit(p) ? `<div class="notice-item-actions" onclick="event.stopPropagation()"><button class="btn-sm btn-approve" onclick="openPost('${esc(String(p.id))}', true)">수정</button><button class="btn-sm btn-reject" onclick="deletePost('${esc(String(p.id))}')">삭제</button></div>` : '';
+        return `<div class="notice-item notice-item-row" onclick="openPost('${esc(String(p.id))}')"><div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;">${badge}<div class="notice-body"><div class="notice-title">${esc(p.title)}</div><div class="notice-meta">${esc(p.author)} · ${esc(p.date)}</div></div></div>${actions}</div>`;
       }).join('');
     }
 
-    // 방금 바꾼 코드 바로 밑에 이 함수도 꼭 추가해 주세요!
-    function openPost(postId) {
-      const p = state.posts.find(x => x.id === postId);
+    async function openPost(postId, editMode = false) {
+      const p = state.posts.find(x => String(x.id) === String(postId));
       if (!p) return;
+      activePostId = p.id;
+
       document.getElementById('postReadTitle').textContent = p.title;
       document.getElementById('postReadContent').textContent = p.content;
       document.getElementById('postReadMeta').textContent = p.author + ' · ' + p.date;
-      let badge = p.pinned ? '<span class="notice-pin">📌 공지</span>' : p.type === 'archive' ? '<span class="notice-type-badge notice-type-archive">자료실</span>' : '<span class="notice-type-badge notice-type-general">일반</span>';
+      const badge = p.pinned ? '<span class="notice-pin">📌 공지</span>' : p.type === 'archive' ? '<span class="notice-type-badge notice-type-archive">자료실</span>' : '<span class="notice-type-badge notice-type-general">일반</span>';
       document.getElementById('postReadBadge').innerHTML = badge;
+
+      const actions = document.getElementById('postReadActions');
+      actions.style.display = canEdit(p) ? 'flex' : 'none';
+
+      document.getElementById('postReadTitle').style.display = '';
+      document.getElementById('postReadContent').style.display = '';
+      document.getElementById('postEditForm').style.display = 'none';
+
       openModal('postOverlay');
+
+      if (editMode && canEdit(p)) startEditPost();
+
+      await loadComments(p.id);
+    }
+
+    function startEditPost() {
+      const p = state.posts.find(x => String(x.id) === String(activePostId));
+      if (!p || !canEdit(p)) return;
+      document.getElementById('postEditTitle').value = p.title;
+      document.getElementById('postEditContent').value = p.content;
+      document.getElementById('postReadTitle').style.display = 'none';
+      document.getElementById('postReadContent').style.display = 'none';
+      document.getElementById('postReadActions').style.display = 'none';
+      document.getElementById('postEditForm').style.display = '';
+    }
+
+    function cancelEditPost() {
+      document.getElementById('postReadTitle').style.display = '';
+      document.getElementById('postReadContent').style.display = '';
+      const p = state.posts.find(x => String(x.id) === String(activePostId));
+      if (p && canEdit(p)) document.getElementById('postReadActions').style.display = 'flex';
+      document.getElementById('postEditForm').style.display = 'none';
+    }
+
+    async function saveEditPost() {
+      const title = document.getElementById('postEditTitle').value.trim();
+      const content = document.getElementById('postEditContent').value.trim();
+      if (!title || !content) { showToast('제목과 내용을 입력해 주세요.'); return; }
+
+      const { error } = await sb.from('posts').update({ title, content }).eq('id', activePostId);
+      if (error) { showToast('수정 실패: ' + error.message); return; }
+
+      const p = state.posts.find(x => String(x.id) === String(activePostId));
+      if (p) { p.title = title; p.content = content; }
+
+      document.getElementById('postReadTitle').textContent = title;
+      document.getElementById('postReadContent').textContent = content;
+      cancelEditPost();
+      showToast('수정되었습니다.');
+      renderNotices(); renderArchive();
+    }
+
+    async function deletePost(postId) {
+      const id = postId ?? activePostId;
+      if (!id) return;
+      if (!confirm('이 게시물을 삭제하시겠습니까?')) return;
+
+      const { error } = await sb.from('posts').delete().eq('id', id);
+      if (error) { showToast('삭제 실패: ' + error.message); return; }
+
+      state.posts = state.posts.filter(x => String(x.id) !== String(id));
+      closeModal('postOverlay');
+      showToast('삭제되었습니다.');
+      renderNotices(); renderArchive();
+    }
+
+    async function loadComments(postId) {
+      document.getElementById('commentList').innerHTML = '<div style="color:#94a3b8;font-size:13px;padding:8px 0;">댓글을 불러오는 중...</div>';
+      document.getElementById('commentInput').value = '';
+      document.getElementById('commentSecret').checked = false;
+
+      const { data, error } = await sb
+        .from('comments')
+        .select('id, content, is_secret, author_id, created_at, users!author_id(name)')
+        .eq('post_id', postId)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        document.getElementById('commentList').innerHTML = '<div style="color:#94a3b8;font-size:13px;padding:8px 0;">댓글을 불러올 수 없습니다.</div>';
+        return;
+      }
+
+      const postAuthorId = state.posts.find(x => String(x.id) === String(postId))?.authorId;
+      renderComments(data, postAuthorId);
+    }
+
+    function renderComments(comments, postAuthorId) {
+      const el = document.getElementById('commentList');
+      document.getElementById('commentCount').textContent = comments.length ? `(${comments.length})` : '';
+
+      if (!comments.length) {
+        el.innerHTML = '<div style="color:#94a3b8;font-size:13px;padding:8px 0;">첫 댓글을 남겨보세요.</div>';
+        return;
+      }
+
+      const isAdmin = currentRole === 'president';
+      el.innerHTML = comments.map(c => {
+        const isOwn = currentUser && c.author_id === currentUser.id;
+        const isPostAuthor = currentUser && c.author_id === postAuthorId;
+        const canSee = !c.is_secret || isOwn || isAdmin || (currentUser && currentUser.id === postAuthorId);
+        const text = canSee ? esc(c.content) : '<span class="comment-secret-text">🔒 비밀 댓글입니다.</span>';
+        const secretBadge = c.is_secret ? '<span style="font-size:10px;background:#f1f5f9;color:#64748b;padding:1px 5px;border-radius:3px;margin-left:4px;">비공개</span>' : '';
+        const delBtn = (isOwn || isAdmin) ? `<button class="btn-sm btn-reject" style="font-size:11px;padding:2px 7px;" onclick="deleteComment('${esc(String(c.id))}')">삭제</button>` : '';
+        return `<div class="comment-item"><div class="comment-author">${esc(c.users?.name ?? '(알 수 없음)')}${secretBadge}<span style="font-weight:400;color:var(--text-muted);font-size:11px;margin-left:6px;">${c.created_at.slice(0, 10)}</span><span style="float:right;">${delBtn}</span></div><div>${text}</div></div>`;
+      }).join('');
+    }
+
+    async function submitComment() {
+      const content = document.getElementById('commentInput').value.trim();
+      const isSecret = document.getElementById('commentSecret').checked;
+      if (!content) { showToast('댓글 내용을 입력해 주세요.'); return; }
+      if (!currentUser || !currentClub) { showToast('로그인이 필요합니다.'); return; }
+
+      const { error } = await sb.from('comments').insert({
+        post_id: activePostId,
+        club_id: currentClub.id,
+        author_id: currentUser.id,
+        content,
+        is_secret: isSecret,
+      });
+
+      if (error) { showToast('댓글 등록 실패: ' + error.message); return; }
+      showToast('댓글이 등록되었습니다.');
+      await loadComments(activePostId);
+    }
+
+    async function deleteComment(commentId) {
+      if (!confirm('댓글을 삭제하시겠습니까?')) return;
+      const { error } = await sb.from('comments').delete().eq('id', commentId);
+      if (error) { showToast('삭제 실패: ' + error.message); return; }
+      showToast('댓글이 삭제되었습니다.');
+      await loadComments(activePostId);
     }
 
     // ── Finance ───────────────────────────────────────────────────
@@ -1574,14 +1846,44 @@
 
   <!-- ── 게시글 읽기 팝업 ── -->
   <div class="db-overlay" id="postOverlay" onclick="handleOverlay(event,'postOverlay')">
-    <div class="db-modal">
+    <div class="db-modal db-modal-post">
       <button class="x-btn" onclick="closeModal('postOverlay')">&#x2715;</button>
-      <div style="margin-bottom: 12px; display:flex; align-items:center; gap:8px;">
-        <span id="postReadBadge"></span>
-        <span id="postReadMeta" style="font-size:12px;color:var(--text-muted);"></span>
+
+      <div class="post-modal-header">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="postReadBadge"></span>
+          <span id="postReadMeta" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+        <div id="postReadActions" style="display:none;gap:6px;flex-shrink:0;" class="notice-item-actions">
+          <button class="btn-ghost" style="font-size:12px;padding:5px 10px;" onclick="startEditPost()">수정</button>
+          <button class="btn-sm btn-reject" onclick="deletePost()">삭제</button>
+        </div>
       </div>
-      <h2 id="postReadTitle" style="margin-bottom: 15px; font-size: 20px;">제목</h2>
-      <div id="postReadContent" style="font-size:14px; line-height:1.6; white-space:pre-wrap; min-height: 100px;">내용
+
+      <h2 id="postReadTitle" style="margin-bottom:15px;font-size:20px;"></h2>
+      <div id="postReadContent" style="font-size:14px;line-height:1.6;white-space:pre-wrap;min-height:60px;"></div>
+
+      <div id="postEditForm" class="post-edit-form" style="display:none;">
+        <input type="text" id="postEditTitle" placeholder="제목">
+        <textarea id="postEditContent" placeholder="내용"></textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button class="btn-ghost" onclick="cancelEditPost()">취소</button>
+          <button class="btn-red" onclick="saveEditPost()">저장</button>
+        </div>
+      </div>
+
+      <div class="comment-section">
+        <h4>댓글 <span id="commentCount" style="font-weight:400;color:var(--text-muted);font-size:12px;"></span></h4>
+        <div id="commentList"></div>
+        <div class="comment-form" style="margin-top:12px;">
+          <textarea id="commentInput" placeholder="댓글을 입력하세요..."></textarea>
+          <div class="comment-form-row">
+            <label style="font-size:12px;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="commentSecret"> 비공개
+            </label>
+            <button class="btn-red" style="padding:7px 16px;font-size:13px;" onclick="submitComment()">등록</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>

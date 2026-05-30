@@ -106,7 +106,7 @@ CREATE TABLE poll_votes (
   UNIQUE (poll_id, user_id, option_id)
 );
 
--- 회비 수입/지출 내역
+--예산 수입/지출 내역
 --   type : income | expense
 CREATE TABLE finance_records (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -127,7 +127,7 @@ CREATE VIEW club_balances AS
   FROM finance_records
   GROUP BY club_id;
 
--- 회비 미납자 관리
+-- 예산 미납자 관리
 CREATE TABLE finance_dues (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   club_id     UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,

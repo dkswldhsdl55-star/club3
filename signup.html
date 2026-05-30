@@ -180,7 +180,8 @@
     }
 
     .su-field input,
-    .su-field select {
+    .su-field select,
+    .su-field textarea {
       width: 100%;
       padding: 11px 14px;
       border: 1.5px solid var(--border);
@@ -195,8 +196,41 @@
     }
 
     .su-field input:focus,
-    .su-field select:focus {
+    .su-field select:focus,
+    .su-field textarea:focus {
       border-color: var(--primary);
+    }
+
+    .su-field textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .su-field.has-error .dept-trigger {
+      border-color: #dc2626;
+    }
+
+    .club-create-btn-wrap {
+      padding: 10px 20px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .club-create-trigger-btn {
+      width: 100%;
+      padding: 11px 14px;
+      background: #fff5f5;
+      color: var(--primary);
+      border: 1.5px dashed var(--primary);
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+
+    .club-create-trigger-btn:hover {
+      background: #fde8ec;
     }
 
     .su-field .hint {
@@ -543,7 +577,7 @@
 
           <div class="su-field" id="field-student-id">
             <label>학번 <span class="req">*</span></label>
-            <input type="text" id="inp-student-id" placeholder="2024123456" maxlength="10">
+            <input type="text" id="inp-student-id" placeholder="학번" maxlength="10">
             <p class="hint">10자리 학번을 입력해 주세요.</p>
             <p class="err-txt">올바른 학번(10자리)을 입력해 주세요.</p>
           </div>
@@ -607,6 +641,14 @@
               <p class="hint">관리자로부터 발급받은 코드를 입력하세요.</p>
               <p class="err-txt">인증 코드가 올바르지 않습니다.</p>
             </div>
+            <div class="su-field" id="field-club-select">
+              <label>동아리 <span class="req">*</span></label>
+              <button type="button" class="dept-trigger" id="clubTrigger" onclick="openClubModal()">
+                <span id="clubTriggerText">동아리를 선택하거나 새로 만들어 주세요</span>
+                <span class="arrow">▼</span>
+              </button>
+              <p class="err-txt">동아리를 선택하거나 새로 만들어 주세요.</p>
+            </div>
           </div>
 
           <!-- 가입 정보 요약 -->
@@ -642,6 +684,51 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- 동아리 선택/개설 모달 -->
+  <div class="dept-overlay" id="clubOverlay" onclick="handleClubOverlay(event)">
+    <div class="dept-sheet">
+      <div class="dept-sheet-head">
+        <h3 id="clubModalTitle">동아리 선택</h3>
+        <button class="dept-close" onclick="closeClubModal()">&#x2715;</button>
+      </div>
+
+      <!-- 목록 모드 -->
+      <div id="clubListMode">
+        <div class="dept-search-wrap">
+          <input class="dept-search" type="text" id="clubSearch" placeholder="동아리명 검색..." oninput="filterClubs()">
+        </div>
+        <div class="dept-list" id="clubList"></div>
+        <div class="club-create-btn-wrap">
+          <button class="club-create-trigger-btn" onclick="switchToCreateMode()">
+            + 찾으시는 동아리가 없나요? 새로 만들기
+          </button>
+        </div>
+      </div>
+
+      <!-- 새로 만들기 모드 -->
+      <div id="clubCreateMode" style="display:none;padding:16px 20px 20px;">
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">동아리 이름 <span
+              style="color:var(--primary)">*</span></label>
+          <input type="text" id="inp-club-name" placeholder="개설할 동아리 이름을 입력하세요"
+            style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;transition:border-color 0.18s;"
+            onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border)'">
+        </div>
+        <div style="margin-bottom:18px;">
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;">동아리 소개</label>
+          <textarea id="inp-club-desc" placeholder="동아리를 간단히 소개해 주세요. (선택)"
+            style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;font-family:inherit;outline:none;resize:vertical;min-height:72px;box-sizing:border-box;transition:border-color 0.18s;"
+            onfocus="this.style.borderColor='var(--primary)'"
+            onblur="this.style.borderColor='var(--border)'"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-back" style="flex:1;" onclick="switchToListMode()">← 목록으로</button>
+          <button class="btn-next" style="flex:1;" onclick="confirmCreateMode()">이 이름으로 개설</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- 학과 선택 모달 -->
   <div class="dept-overlay" id="deptOverlay" onclick="handleDeptOverlay(event)">
@@ -685,23 +772,32 @@
     ];
 
     document.addEventListener('DOMContentLoaded', async () => {
-      renderDeptList(''); // 하드코딩으로 즉시 렌더링
+      renderDeptList('');
 
-      const { data, error } = await sb.from('departments').select('college, name').order('id');
-      if (!error && data && data.length > 0) {
+      const [deptRes, clubsRes] = await Promise.all([
+        sb.from('departments').select('college, name').order('id'),
+        sb.from('clubs').select('id, name, category').order('name'),
+      ]);
+
+      if (!deptRes.error && deptRes.data?.length) {
         const map = {};
-        data.forEach(({ college, name }) => {
+        deptRes.data.forEach(({ college, name }) => {
           if (!map[college]) map[college] = [];
           map[college].push(name);
         });
         DEPARTMENTS = Object.entries(map).map(([college, names]) => ({ college, names }));
         renderDeptList('');
       }
+
+      if (!clubsRes.error && clubsRes.data) allClubs = clubsRes.data;
     });
 
     // ── State ────────────────────────────────────────────────────
     let currentStep = 1;
     let selectedDept = '';
+    let selectedClub = null;  // { id, name } — 기존 동아리 선택 시
+    let clubMode = null;      // 'existing' | 'new'
+    let allClubs = [];
 
     // ── Steps (2단계) ────────────────────────────────────────────
     function nextStep() {
@@ -771,6 +867,9 @@
           if (document.getElementById('inp-pres-code').value.trim() !== 'cbnu') {
             setError('field-pres-code'); ok = false;
           }
+          if (!clubMode) {
+            setError('field-club-select'); ok = false;
+          }
         }
       }
 
@@ -781,12 +880,25 @@
     function onPresidentChange() {
       const isPresident = document.getElementById('chk-president').checked;
       document.getElementById('clubCreateSection').style.display = isPresident ? '' : 'none';
-      renderSummary(); // 역할 텍스트 즉시 갱신
+      if (!isPresident) {
+        selectedClub = null;
+        clubMode = null;
+        document.getElementById('clubTriggerText').textContent = '동아리를 선택하거나 새로 만들어 주세요';
+        document.getElementById('clubTrigger').classList.remove('selected');
+      }
+      renderSummary();
     }
 
     // ── Summary ──────────────────────────────────────────────────
     function renderSummary() {
       const isPresident = document.getElementById('chk-president').checked;
+      let clubLine = '';
+      if (isPresident && clubMode === 'existing' && selectedClub) {
+        clubLine = `<div>선택 동아리: <strong>${esc(selectedClub.name)}</strong></div>`;
+      } else if (isPresident && clubMode === 'new') {
+        const newName = document.getElementById('inp-club-name')?.value.trim() ?? '';
+        if (newName) clubLine = `<div>개설 동아리: <strong>${esc(newName)}</strong> (신규)</div>`;
+      }
       document.getElementById('summaryBox').innerHTML = `
     <div>이름: <strong>${esc(document.getElementById('inp-name').value.trim())}</strong></div>
     <div>학번: <strong>${esc(document.getElementById('inp-student-id').value.trim())}</strong></div>
@@ -794,12 +906,12 @@
     <div>연락처: <strong>${esc(document.getElementById('inp-contact').value.trim())}</strong></div>
     <div>이메일: <strong>${esc(document.getElementById('inp-email').value.trim())}</strong></div>
     <div>역할: <strong>${isPresident ? '회장(방장)' : '일반 부원'}</strong></div>
+    ${clubLine}
   `;
     }
 
     // ── Submit ───────────────────────────────────────────────────
     async function submitForm() {
-      // ── 1. 버튼 비활성화 전 방어 검사 (id 확인: inp-student-id) ──
       const name = document.getElementById('inp-name').value.trim();
       const studentId = document.getElementById('inp-student-id').value.trim();
       const email = document.getElementById('inp-email').value.trim();
@@ -814,60 +926,63 @@
       if (!email) { showToast('이메일이 비어 있습니다. 1단계를 확인해 주세요.'); return; }
       if (!contact) { showToast('연락처가 비어 있습니다. 1단계를 확인해 주세요.'); return; }
       if (!selectedDept) { showToast('학과를 선택해 주세요. 1단계를 확인해 주세요.'); return; }
+      if (isPresident && !clubMode) { showToast('동아리를 선택하거나 새로 만들어 주세요.'); return; }
 
       const btnNext = document.getElementById('btnNext');
       btnNext.disabled = true;
       btnNext.textContent = '처리 중...';
 
       try {
-        // ── 2. Supabase Auth 계정 생성 ──
+        // ── 1. Supabase Auth 계정 생성 ──
         const { data: { user }, error: signUpError } = await sb.auth.signUp({ email, password: pw });
         if (signUpError) throw signUpError;
         if (!user) throw new Error('계정 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.');
 
-        // ── 3. users 테이블 UPSERT (재시도 시 중복 에러 방지) ──
+        // ── 2. users 테이블 UPSERT ──
         const { error: userError } = await sb.from('users').upsert({
-          id: user.id,
-          email,
-          name,
+          id: user.id, email, name,
           student_id: studentId,
           department: selectedDept,
           contact,
           email_verified: false,
           is_president: isPresident,
         }, { onConflict: 'id' });
-        if (userError) throw userError;
+        if (userError) { console.error('users insert 오류:', userError); throw userError; }
 
-        // ── 4. 회장이면 clubs + club_members INSERT ──
+        // ── 3. 회장이면 club_members INSERT (경로 분기) ──
         if (isPresident) {
-          const { data: club, error: clubError } = await sb.from('clubs').insert({
-            name: '',
-            category: '',
-            description: '',
-            president_id: user.id,
-          }).select().single();
-          if (clubError) throw clubError;
+          let clubId;
+
+          if (clubMode === 'existing') {
+            // 기존 동아리 선택 — clubs INSERT 없이 club_id 바로 사용
+            clubId = selectedClub.id;
+          } else {
+            // 신규 동아리 개설
+            const newName = document.getElementById('inp-club-name').value.trim();
+            const newDesc = document.getElementById('inp-club-desc').value.trim();
+
+            const { data: club, error: clubError } = await sb.from('clubs').insert({
+              name: newName,
+              description: newDesc || null,
+              category: '',
+              president_id: user.id,
+            }).select('id').single();
+            if (clubError) { console.error('clubs insert 오류:', clubError); throw clubError; }
+            if (!club) throw new Error('동아리 생성에 실패했습니다.');
+            clubId = club.id;
+          }
 
           const { error: memberError } = await sb.from('club_members').insert({
-            club_id: club.id,
+            club_id: clubId,
             user_id: user.id,
             role: 'president',
             status: 'approved',
           });
-          if (memberError) throw memberError;
+          if (memberError) { console.error('club_members insert 오류:', memberError); throw memberError; }
         }
 
-        // ── 5. 성공 화면 ──
-        document.getElementById('stepsBar').style.display = 'none';
-        document.getElementById('actionsBar').style.display = 'none';
-        document.getElementById('loginLinkWrap').style.display = 'none';
-        document.querySelectorAll('.su-panel').forEach(p => p.classList.remove('active'));
-        document.getElementById('successPanel').classList.add('active');
-
-        if (isPresident) {
-          document.getElementById('successMsg').innerHTML =
-            `동아리가 개설되었습니다.<br>로그인 후 대시보드에서 부원 관리를 시작해 보세요.`;
-        }
+        // ── 4. 완료 → 대시보드로 즉시 이동 ──
+        window.location.href = 'dashboard.html';
 
       } catch (err) {
         console.error('가입 오류:', err);
@@ -884,11 +999,100 @@
         return '이미 가입된 이메일입니다. 로그인 페이지로 이동해 주세요.';
       if (m.includes('student_id') || m.includes('users_student_id'))
         return '이미 사용 중인 학번입니다. 이미 가입했다면 로그인해 주세요.';
+      if (m.includes('clubs_name') || (m.includes('unique') && m.includes('name')))
+        return '이미 등록된 동아리 이름입니다. 다른 이름을 입력해 주세요.';
       if (m.includes('password'))
         return '비밀번호가 너무 짧거나 형식이 올바르지 않습니다.';
       if (m.includes('email'))
         return '이메일 형식이 올바르지 않습니다.';
       return msg;
+    }
+
+    // ── Club Modal ───────────────────────────────────────────────
+    async function openClubModal() {
+      switchToListMode();
+      document.getElementById('clubSearch').value = '';
+      document.getElementById('clubOverlay').classList.add('open');
+
+      const { data } = await sb.from('clubs').select('id, name, category').order('name');
+      if (data) allClubs = data;
+      renderClubList('');
+      setTimeout(() => document.getElementById('clubSearch').focus(), 150);
+    }
+
+    function closeClubModal() {
+      document.getElementById('clubOverlay').classList.remove('open');
+    }
+
+    function handleClubOverlay(e) {
+      if (e.target === document.getElementById('clubOverlay')) closeClubModal();
+    }
+
+    function filterClubs() {
+      renderClubList(document.getElementById('clubSearch').value.trim().toLowerCase());
+    }
+
+    function renderClubList(q) {
+      const list = document.getElementById('clubList');
+      const filtered = q ? allClubs.filter(c => c.name.toLowerCase().includes(q)) : allClubs;
+      if (!filtered.length) {
+        list.innerHTML = '<div style="padding:24px;text-align:center;color:#94a3b8;font-size:13px;">검색 결과가 없습니다.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(c => {
+        const sel = selectedClub?.id === c.id ? 'selected' : '';
+        const cat = c.category ? `<span style="font-size:11px;color:#94a3b8;margin-left:6px;">${esc(c.category)}</span>` : '';
+        return `<div class="dept-item ${sel}" onclick="selectClub('${esc(c.id)}','${esc(c.name)}')">${esc(c.name)}${cat}</div>`;
+      }).join('');
+    }
+
+    function selectClub(id, name) {
+      selectedClub = { id, name };
+      clubMode = 'existing';
+      document.getElementById('clubTriggerText').textContent = name;
+      document.getElementById('clubTrigger').classList.add('selected');
+      document.getElementById('field-club-select').classList.remove('has-error');
+      closeClubModal();
+      renderSummary();
+    }
+
+    function switchToCreateMode() {
+      document.getElementById('clubListMode').style.display = 'none';
+      document.getElementById('clubCreateMode').style.display = '';
+      document.getElementById('clubModalTitle').textContent = '새 동아리 만들기';
+      setTimeout(() => document.getElementById('inp-club-name').focus(), 100);
+    }
+
+    function switchToListMode() {
+      document.getElementById('clubCreateMode').style.display = 'none';
+      document.getElementById('clubListMode').style.display = '';
+      document.getElementById('clubModalTitle').textContent = '동아리 선택';
+      renderClubList(document.getElementById('clubSearch')?.value.trim().toLowerCase() ?? '');
+    }
+
+    async function confirmCreateMode() {
+      const nameEl = document.getElementById('inp-club-name');
+      const name = nameEl.value.trim();
+      if (!name) {
+        nameEl.style.borderColor = '#dc2626';
+        showToast('동아리 이름을 입력해 주세요.');
+        return;
+      }
+
+      const { data: existing } = await sb.from('clubs').select('id').eq('name', name).maybeSingle();
+      if (existing) {
+        nameEl.style.borderColor = '#dc2626';
+        showToast('이미 등록된 동아리 이름입니다.');
+        return;
+      }
+
+      clubMode = 'new';
+      selectedClub = null;
+      document.getElementById('clubTriggerText').textContent = `${name} (신규 개설)`;
+      document.getElementById('clubTrigger').classList.add('selected');
+      document.getElementById('field-club-select').classList.remove('has-error');
+      closeClubModal();
+      renderSummary();
     }
 
     // ── Dept Sheet ───────────────────────────────────────────────
