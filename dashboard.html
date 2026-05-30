@@ -1388,6 +1388,7 @@
       loadState();
       await loadPosts();
       await loadFinanceRecords();
+      await loadJoinRequests();
       // require_intro 초기값 반영
       const { data: clubCfg } = await sb
         .from('clubs').select('require_intro').eq('id', currentClub.id).single();
@@ -1463,6 +1464,29 @@
           amount: d.amount, desc: d.description ?? '', paid: d.paid, dueDate: d.due_date ?? '',
         }));
       }
+    }
+
+    async function loadJoinRequests() {
+      if (!currentClub) return;
+
+      const { data, error } = await sb
+        .from('club_members')
+        .select('id, joined_at, users!user_id(id, name, department, contact, student_id)')
+        .eq('club_id', currentClub.id)
+        .eq('status', 'pending')
+        .order('joined_at', { ascending: true });
+
+      if (error) { console.error('가입 신청 로드 실패:', error); return; }
+
+      state.joinRequests = (data ?? []).map(m => ({
+        id: m.id,
+        userId: m.users?.id ?? '',
+        name: m.users?.name ?? '(알 수 없음)',
+        dept: m.users?.department ?? '',
+        contact: m.users?.contact ?? '',
+        studentId: m.users?.student_id ?? '',
+        joinedAt: m.joined_at?.split('T')[0] ?? '',
+      }));
     }
 
     function saveState() {
@@ -1813,7 +1837,52 @@
     // ── Remainders ────────────────────────────────────────────────
     function renderPolls() { document.getElementById('pollList').innerHTML = '<div class="db-card" style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">투표 기능은 준비 중입니다.</div>'; }
     function renderMembers() { document.getElementById('memberList').innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">부원 목록입니다.</div>'; }
-    function renderJoinRequests() { document.getElementById('joinList').innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">가입 신청 내역입니다.</div>'; }
+    function renderJoinRequests() {
+      const el = document.getElementById('joinList');
+      if (!state.joinRequests?.length) {
+        el.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">가입 신청한 부원이 없습니다.</div>';
+        return;
+      }
+      el.innerHTML = state.joinRequests.map(r => `
+        <div class="member-item">
+          <div class="member-avatar">${esc(r.name.charAt(0))}</div>
+          <div class="member-info">
+            <div class="member-name">${esc(r.name)}</div>
+            <div class="member-sub">${esc(r.dept)} · ${esc(r.studentId)} · ${esc(r.contact)}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn-sm btn-approve" onclick="approveJoin('${esc(r.id)}')">승인</button>
+            <button class="btn-sm btn-reject" onclick="rejectJoin('${esc(r.id)}')">거절</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function approveJoin(memberId) {
+      const { error } = await sb.from('club_members')
+        .update({ status: 'approved' }).eq('id', memberId);
+      if (error) { showToast('승인 처리에 실패했습니다.'); return; }
+      state.joinRequests = state.joinRequests.filter(r => r.id !== memberId);
+      _updateJoinBadge();
+      renderJoinRequests();
+      showToast('승인되었습니다.');
+    }
+
+    async function rejectJoin(memberId) {
+      const { error } = await sb.from('club_members')
+        .update({ status: 'rejected' }).eq('id', memberId);
+      if (error) { showToast('거절 처리에 실패했습니다.'); return; }
+      state.joinRequests = state.joinRequests.filter(r => r.id !== memberId);
+      _updateJoinBadge();
+      renderJoinRequests();
+      showToast('거절 처리되었습니다.');
+    }
+
+    function _updateJoinBadge() {
+      const pending = state.joinRequests.length;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('joinBadge').textContent = pending;
+      document.getElementById('joinBadge').style.display = pending ? '' : 'none';
+    }
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function handleOverlay(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }

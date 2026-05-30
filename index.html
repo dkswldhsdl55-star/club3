@@ -502,8 +502,10 @@
         let currentCategory = '전체';
         let currentSession = null;
         let currentUser = null; // public.users row
-        let myClubId = null; // 내가 회장인 동아리 ID
+        let myClubId = null;    // 내가 회장인 동아리 ID
         let pendingClubId = null; // 가입 신청 진행 중인 동아리 ID
+        // club_id → { status, role } 맵 (approved/pending 빠른 조회용)
+        let myMemberships = new Map();
 
         // ── 초기화 ────────────────────────────────────────────────
         window.addEventListener('load', async () => {
@@ -524,6 +526,15 @@
                     const { data: clubData } = await sb
                         .from('clubs').select('id').eq('president_id', session.user.id).maybeSingle();
                     myClubId = clubData?.id ?? null;
+                }
+
+                // 3-b. 내 club_members 데이터 로드 (버튼 분기용)
+                const { data: memberships } = await sb
+                    .from('club_members')
+                    .select('club_id, status, role')
+                    .eq('user_id', session.user.id);
+                if (memberships) {
+                    memberships.forEach(m => myMemberships.set(m.club_id, { status: m.status, role: m.role }));
                 }
 
                 // 4. 네비게이션 갱신
@@ -563,16 +574,38 @@
 
             grid.innerHTML = filtered.map(club => {
                 const isMyClub = myClubId && myClubId === club.id;
-                const btnText = isMyClub ? '동아리 관리하기' : '대시보드 / 가입하기';
-                const btnClass = isMyClub ? 'join-btn manage' : 'join-btn';
+                const membership = myMemberships.get(club.id);
+
+                let btnText, btnClass, btnDisabled, btnOnclick;
+
+                if (isMyClub || membership?.status === 'approved') {
+                    // 회장이거나 승인된 부원 → 대시보드로
+                    btnText = isMyClub ? '동아리 관리하기' : '대시보드';
+                    btnClass = 'join-btn manage';
+                    btnDisabled = false;
+                    btnOnclick = `window.location.href='dashboard.html'`;
+                } else if (membership?.status === 'pending') {
+                    // 신청 대기 중
+                    btnText = '신청 완료';
+                    btnClass = 'join-btn';
+                    btnDisabled = true;
+                    btnOnclick = '';
+                } else {
+                    // 미가입 또는 거절됨 → 가입 신청 모달 (재신청 허용)
+                    btnText = membership?.status === 'rejected' ? '재신청' : '가입 신청';
+                    btnClass = 'join-btn';
+                    btnDisabled = false;
+                    btnOnclick = `handleCardBtn('${esc(club.id)}', false)`;
+                }
+
                 return `
         <div class="club-card">
           <div class="club-cat">${esc(club.category || '기타')}</div>
           <div class="club-name">${esc(club.name)}</div>
           <div class="club-desc">${esc(club.description || '동아리 소개가 없습니다.')}</div>
           <div class="club-action">
-            <button class="${btnClass}"
-                    onclick="handleCardBtn('${esc(club.id)}', ${!!isMyClub})">
+            <button class="${btnClass}" ${btnDisabled ? 'disabled' : ''}
+                    ${btnOnclick ? `onclick="${btnOnclick}"` : ''}>
               ${btnText}
             </button>
           </div>
@@ -718,43 +751,54 @@
                 return;
             }
 
-            // currentUser·uid 최종 검증
             if (!currentUser?.id) {
                 showToast('로그인 정보를 확인할 수 없습니다. 페이지를 새로고침해 주세요.', 'error');
+                return;
+            }
+
+            // ── 중복 신청 방어 ────────────────────────────────────────
+            const existing = myMemberships.get(pendingClubId);
+            if (existing?.status === 'pending' || existing?.status === 'approved') {
+                showToast('이미 가입 신청이 완료된 동아리입니다.');
                 return;
             }
 
             btn.disabled = true;
             btn.textContent = '제출 중...';
 
-            try {
-                const { error } = await sb.from('club_applications').insert({
+            let error;
+            if (existing?.status === 'rejected') {
+                // 재신청 — 기존 rejected 행을 pending으로 UPDATE
+                ({ error } = await sb.from('club_members')
+                    .update({ status: 'pending', role: 'member' })
+                    .eq('club_id', pendingClubId)
+                    .eq('user_id', currentUser.id));
+            } else {
+                // 최초 신청 — INSERT
+                ({ error } = await sb.from('club_members').insert({
                     club_id: pendingClubId,
-                    user_id: currentUser.id,   // users.id (FK) — JOIN 키
-                    introduced: intro,
-                });
+                    user_id: currentUser.id,
+                    role: 'member',
+                    status: 'pending',
+                }));
+            }
 
-                if (error) {
-                    const msg = (error.message?.includes('duplicate') || error.code === '23505')
-                        ? '이미 가입 신청한 동아리입니다.'
-                        : '신청 중 오류가 발생했습니다: ' + error.message;
-                    console.error('가입 신청 실패:', error);
-                    showToast(msg, 'error');
-                    btn.disabled = false;
-                    btn.textContent = '신청 제출';
-                    return;
-                }
-
-                // 성공
-                closeJoinModal();
-                showToast('가입 신청이 완료되었습니다!');
-
-            } catch (err) {
-                console.error('submitJoin 예외:', err);
-                showToast('예기치 못한 오류가 발생했습니다: ' + err.message, 'error');
+            if (error) {
+                const msg = (error.message?.includes('duplicate') || error.code === '23505')
+                    ? '이미 가입 신청한 동아리입니다.'
+                    : '신청 중 오류가 발생했습니다: ' + error.message;
+                console.error('가입 신청 실패:', error);
+                showToast(msg, 'error');
                 btn.disabled = false;
                 btn.textContent = '신청 제출';
+                return;
             }
+
+            // 성공 — 맵 갱신 후 버튼 즉시 반영
+            myMemberships.set(pendingClubId, { status: 'pending', role: 'member' });
+            closeJoinModal();
+            renderClubs();
+            showToast(existing?.status === 'rejected' ? '재신청이 완료되었습니다!' : '가입 신청이 완료되었습니다!');
         }
 
         // ── 카테고리 필터 ──────────────────────────────────────────

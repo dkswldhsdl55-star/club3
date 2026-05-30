@@ -634,6 +634,18 @@
             </div>
           </label>
 
+          <!-- 일반 부원 동아리 선택 -->
+          <div id="memberClubSection">
+            <div class="su-field" id="field-member-club">
+              <label>가입할 동아리 <span class="req">*</span></label>
+              <button type="button" class="dept-trigger" id="memberClubTrigger" onclick="openMemberClubModal()">
+                <span id="memberClubTriggerText">가입할 동아리를 선택해 주세요</span>
+                <span class="arrow">▼</span>
+              </button>
+              <p class="err-txt">가입할 동아리를 선택해 주세요.</p>
+            </div>
+          </div>
+
           <div id="clubCreateSection" style="display:none">
             <div class="su-field" id="field-pres-code">
               <label>회장 인증 코드 <span class="req">*</span></label>
@@ -795,9 +807,11 @@
     // ── State ────────────────────────────────────────────────────
     let currentStep = 1;
     let selectedDept = '';
-    let selectedClub = null;  // { id, name } — 기존 동아리 선택 시
-    let clubMode = null;      // 'existing' | 'new'
+    let selectedClub = null;       // { id, name } — 회장: 기존 동아리 선택 시
+    let clubMode = null;           // 'existing' | 'new'
+    let memberClub = null;         // { id, name } — 일반 부원: 가입 신청할 동아리
     let allClubs = [];
+    let _clubModalForMember = false; // 모달이 일반 부원 선택용인지 여부
 
     // ── Steps (2단계) ────────────────────────────────────────────
     function nextStep() {
@@ -870,6 +884,10 @@
           if (!clubMode) {
             setError('field-club-select'); ok = false;
           }
+        } else {
+          if (!memberClub?.id) {
+            setError('field-member-club'); ok = false;
+          }
         }
       }
 
@@ -880,7 +898,12 @@
     function onPresidentChange() {
       const isPresident = document.getElementById('chk-president').checked;
       document.getElementById('clubCreateSection').style.display = isPresident ? '' : 'none';
-      if (!isPresident) {
+      document.getElementById('memberClubSection').style.display = isPresident ? 'none' : '';
+      if (isPresident) {
+        memberClub = null;
+        document.getElementById('memberClubTriggerText').textContent = '가입할 동아리를 선택해 주세요';
+        document.getElementById('memberClubTrigger').classList.remove('selected');
+      } else {
         selectedClub = null;
         clubMode = null;
         document.getElementById('clubTriggerText').textContent = '동아리를 선택하거나 새로 만들어 주세요';
@@ -898,6 +921,8 @@
       } else if (isPresident && clubMode === 'new') {
         const newName = document.getElementById('inp-club-name')?.value.trim() ?? '';
         if (newName) clubLine = `<div>개설 동아리: <strong>${esc(newName)}</strong> (신규)</div>`;
+      } else if (!isPresident && memberClub) {
+        clubLine = `<div>가입 신청 동아리: <strong>${esc(memberClub.name)}</strong></div>`;
       }
       document.getElementById('summaryBox').innerHTML = `
     <div>이름: <strong>${esc(document.getElementById('inp-name').value.trim())}</strong></div>
@@ -931,65 +956,109 @@
       const btnNext = document.getElementById('btnNext');
       btnNext.disabled = true;
       btnNext.textContent = '처리 중...';
+      const reset = () => { btnNext.disabled = false; btnNext.textContent = '가입 완료'; };
 
-      try {
-        // ── 1. Supabase Auth 계정 생성 ──
-        const { data: { user }, error: signUpError } = await sb.auth.signUp({ email, password: pw });
-        if (signUpError) throw signUpError;
-        if (!user) throw new Error('계정 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+      // ── 1. Supabase Auth 계정 생성 ──
+      const { data: authData, error: signUpError } = await sb.auth.signUp({ email, password: pw });
+      if (signUpError) {
+        console.error('[Auth] 계정 생성 오류:', signUpError);
+        showToast(resolveSignUpError(signUpError.message));
+        reset(); return;
+      }
+      const user = authData?.user;
+      if (!user?.id) {
+        console.error('[Auth] user 객체 없음:', authData);
+        showToast('계정 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        reset(); return;
+      }
 
-        // ── 2. users 테이블 UPSERT ──
-        const { error: userError } = await sb.from('users').upsert({
-          id: user.id, email, name,
-          student_id: studentId,
-          department: selectedDept,
-          contact,
-          email_verified: false,
-          is_president: isPresident,
-        }, { onConflict: 'id' });
-        if (userError) { console.error('users insert 오류:', userError); throw userError; }
+      // ── 2. users 테이블 UPSERT ──
+      const { error: userError } = await sb.from('users').upsert({
+        id: user.id, email, name,
+        student_id: studentId,
+        department: selectedDept,
+        contact,
+        email_verified: false,
+        is_president: isPresident,
+      }, { onConflict: 'id' });
+      if (userError) {
+        console.error('[users] upsert 오류:', userError);
+        showToast(resolveSignUpError(userError.message));
+        reset(); return;
+      }
 
-        // ── 3. 회장이면 club_members INSERT (경로 분기) ──
-        if (isPresident) {
-          let clubId;
+      // ── 3. 회장이면 club → club_members INSERT ──
+      if (isPresident) {
+        let clubId;
 
-          if (clubMode === 'existing') {
-            // 기존 동아리 선택 — clubs INSERT 없이 club_id 바로 사용
-            clubId = selectedClub.id;
-          } else {
-            // 신규 동아리 개설
-            const newName = document.getElementById('inp-club-name').value.trim();
-            const newDesc = document.getElementById('inp-club-desc').value.trim();
+        if (clubMode === 'existing') {
+          // 기존 동아리 선택 — clubs INSERT 없이 club_id 바로 사용
+          clubId = selectedClub.id;
+        } else {
+          // 신규 동아리 개설
+          const newName = document.getElementById('inp-club-name').value.trim();
+          const newDesc = document.getElementById('inp-club-desc').value.trim();
+          if (!newName) {
+            showToast('동아리 이름이 비어 있습니다.');
+            reset(); return;
+          }
 
-            const { data: club, error: clubError } = await sb.from('clubs').insert({
+          const { data: clubData, error: clubError } = await sb
+            .from('clubs')
+            .insert({
               name: newName,
               description: newDesc || null,
               category: '',
               president_id: user.id,
-            }).select('id').single();
-            if (clubError) { console.error('clubs insert 오류:', clubError); throw clubError; }
-            if (!club) throw new Error('동아리 생성에 실패했습니다.');
-            clubId = club.id;
-          }
+            })
+            .select('id')
+            .single();
 
-          const { error: memberError } = await sb.from('club_members').insert({
-            club_id: clubId,
-            user_id: user.id,
-            role: 'president',
-            status: 'approved',
-          });
-          if (memberError) { console.error('club_members insert 오류:', memberError); throw memberError; }
+          if (clubError) {
+            console.error('[clubs] insert 오류:', clubError);
+            showToast('동아리 생성 중 오류가 발생했습니다.');
+            reset(); return;
+          }
+          if (!clubData?.id) {
+            console.error('[clubs] insert 후 id 미반환:', clubData);
+            showToast('동아리 생성 중 오류가 발생했습니다.');
+            reset(); return;
+          }
+          clubId = clubData.id;
         }
 
-        // ── 4. 완료 → 대시보드로 즉시 이동 ──
-        window.location.href = 'dashboard.html';
-
-      } catch (err) {
-        console.error('가입 오류:', err);
-        showToast(resolveSignUpError(err.message));
-        btnNext.disabled = false;
-        btnNext.textContent = '가입 완료';
+        const { error: memberError } = await sb.from('club_members').insert({
+          club_id: clubId,
+          user_id: user.id,
+          role: 'president',
+          status: 'approved',
+        });
+        if (memberError) {
+          console.error('[club_members] insert 오류 (회장):', memberError);
+          showToast('동아리 멤버 등록 중 오류가 발생했습니다.');
+          reset(); return;
+        }
+      } else {
+        // ── 일반 부원 → 선택 동아리에 pending 신청 ──
+        if (!memberClub?.id) {
+          showToast('가입할 동아리를 선택해 주세요.');
+          reset(); return;
+        }
+        const { error: joinError } = await sb.from('club_members').insert({
+          club_id: memberClub.id,
+          user_id: user.id,
+          role: 'member',
+          status: 'pending',
+        });
+        if (joinError) {
+          console.error('[club_members] insert 오류 (일반 부원):', joinError);
+          showToast('동아리 신청 중 오류가 발생했습니다.');
+          reset(); return;
+        }
       }
+
+      // ── 4. 완료 → 대시보드로 즉시 이동 ──
+      window.location.href = 'dashboard.html';
     }
 
     function resolveSignUpError(msg) {
@@ -1010,8 +1079,23 @@
 
     // ── Club Modal ───────────────────────────────────────────────
     async function openClubModal() {
+      _clubModalForMember = false;
       switchToListMode();
       document.getElementById('clubSearch').value = '';
+      document.querySelector('.club-create-btn-wrap').style.display = '';
+      document.getElementById('clubOverlay').classList.add('open');
+
+      const { data } = await sb.from('clubs').select('id, name, category').order('name');
+      if (data) allClubs = data;
+      renderClubList('');
+      setTimeout(() => document.getElementById('clubSearch').focus(), 150);
+    }
+
+    async function openMemberClubModal() {
+      _clubModalForMember = true;
+      switchToListMode();
+      document.getElementById('clubSearch').value = '';
+      document.querySelector('.club-create-btn-wrap').style.display = 'none';
       document.getElementById('clubOverlay').classList.add('open');
 
       const { data } = await sb.from('clubs').select('id, name, category').order('name');
@@ -1039,10 +1123,12 @@
         list.innerHTML = '<div style="padding:24px;text-align:center;color:#94a3b8;font-size:13px;">검색 결과가 없습니다.</div>';
         return;
       }
+      const currentSel = _clubModalForMember ? memberClub : selectedClub;
+      const onClickFn = _clubModalForMember ? 'selectMemberClub' : 'selectClub';
       list.innerHTML = filtered.map(c => {
-        const sel = selectedClub?.id === c.id ? 'selected' : '';
+        const sel = currentSel?.id === c.id ? 'selected' : '';
         const cat = c.category ? `<span style="font-size:11px;color:#94a3b8;margin-left:6px;">${esc(c.category)}</span>` : '';
-        return `<div class="dept-item ${sel}" onclick="selectClub('${esc(c.id)}','${esc(c.name)}')">${esc(c.name)}${cat}</div>`;
+        return `<div class="dept-item ${sel}" onclick="${onClickFn}('${esc(c.id)}','${esc(c.name)}')">${esc(c.name)}${cat}</div>`;
       }).join('');
     }
 
@@ -1052,6 +1138,15 @@
       document.getElementById('clubTriggerText').textContent = name;
       document.getElementById('clubTrigger').classList.add('selected');
       document.getElementById('field-club-select').classList.remove('has-error');
+      closeClubModal();
+      renderSummary();
+    }
+
+    function selectMemberClub(id, name) {
+      memberClub = { id, name };
+      document.getElementById('memberClubTriggerText').textContent = name;
+      document.getElementById('memberClubTrigger').classList.add('selected');
+      document.getElementById('field-member-club').classList.remove('has-error');
       closeClubModal();
       renderSummary();
     }
