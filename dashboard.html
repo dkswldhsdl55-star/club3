@@ -1069,7 +1069,7 @@
               <h2>공지사항</h2>
               <p>중요 소식을 전달하세요.</p>
             </div>
-            <button class="btn-red" onclick="toggleWriteForm('noticeWriteForm')">+ 글쓰기</button>
+            <button class="btn-red admin-write-btn" onclick="toggleWriteForm('noticeWriteForm')">+ 글쓰기</button>
           </div>
 
           <div class="db-card">
@@ -1098,7 +1098,7 @@
               <h2>자료실</h2>
               <p>행사 사진, 회의록, 산출물을 보관합니다.</p>
             </div>
-            <button class="btn-red" onclick="toggleWriteForm('archiveWriteForm')">+ 업로드</button>
+            <button class="btn-red admin-write-btn" onclick="toggleWriteForm('archiveWriteForm')">+ 업로드</button>
           </div>
 
           <div class="db-card">
@@ -1232,7 +1232,7 @@
       <h2>투표 만들기</h2>
       <div class="db-modal-field">
         <label>질문</label>
-        <input type="text" id="pollQuestion" placeholder="예: 5월 MT 참여 여부">
+        <input type="text" id="pollQuestion" placeholder="질문">
       </div>
       <div class="db-modal-field" id="pollOptionsWrap">
         <label>선택지</label>
@@ -1389,6 +1389,7 @@
       await loadPosts();
       await loadFinanceRecords();
       await loadJoinRequests();
+      await loadMembers();
       // require_intro 초기값 반영
       const { data: clubCfg } = await sb
         .from('clubs').select('require_intro').eq('id', currentClub.id).single();
@@ -1464,6 +1465,31 @@
           amount: d.amount, desc: d.description ?? '', paid: d.paid, dueDate: d.due_date ?? '',
         }));
       }
+    }
+
+    async function loadMembers() {
+      if (!currentClub) return;
+
+      const { data, error } = await sb
+        .from('club_members')
+        .select('id, role, joined_at, users!user_id(id, name, department, contact, student_id)')
+        .eq('club_id', currentClub.id)
+        .eq('status', 'approved')
+        .order('joined_at', { ascending: true });
+
+      if (error) { console.error('부원 목록 로드 실패:', error); return; }
+
+      state.members = (data ?? []).map(m => ({
+        id: m.id,
+        userId: m.users?.id ?? '',
+        name: m.users?.name ?? '(알 수 없음)',
+        dept: m.users?.department ?? '',
+        contact: m.users?.contact ?? '',
+        studentId: m.users?.student_id ?? '',
+        role: m.role,
+        joinedAt: m.joined_at?.split('T')[0] ?? '',
+        status: 'approved',
+      }));
     }
 
     async function loadJoinRequests() {
@@ -1693,12 +1719,13 @@
         .order('created_at', { ascending: true });
 
       if (error) {
+        console.error('[loadComments] 조회 실패 (post_id=' + postId + '):', error);
         document.getElementById('commentList').innerHTML = '<div style="color:#94a3b8;font-size:13px;padding:8px 0;">댓글을 불러올 수 없습니다.</div>';
         return;
       }
 
       const postAuthorId = state.posts.find(x => String(x.id) === String(postId))?.authorId;
-      renderComments(data, postAuthorId);
+      renderComments(data ?? [], postAuthorId);
     }
 
     function renderComments(comments, postAuthorId) {
@@ -1726,7 +1753,12 @@
       const content = document.getElementById('commentInput').value.trim();
       const isSecret = document.getElementById('commentSecret').checked;
       if (!content) { showToast('댓글 내용을 입력해 주세요.'); return; }
-      if (!currentUser || !currentClub) { showToast('로그인이 필요합니다.'); return; }
+      if (!currentUser?.id) { showToast('로그인 후 이용할 수 있습니다.'); return; }
+      if (!currentClub?.id) { showToast('소속된 동아리가 없습니다.'); return; }
+      if (!activePostId) { showToast('게시글 정보를 찾을 수 없습니다.'); return; }
+
+      const btn = document.querySelector('#postOverlay .comment-form .btn-red');
+      if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
 
       const { error } = await sb.from('comments').insert({
         post_id: activePostId,
@@ -1736,7 +1768,13 @@
         is_secret: isSecret,
       });
 
-      if (error) { showToast('댓글 등록 실패: ' + error.message); return; }
+      if (btn) { btn.disabled = false; btn.textContent = '등록'; }
+
+      if (error) {
+        console.error('[submitComment] 등록 실패:', error);
+        showToast('댓글 등록에 실패했습니다: ' + error.message);
+        return;
+      }
       showToast('댓글이 등록되었습니다.');
       await loadComments(activePostId);
     }
@@ -1744,7 +1782,11 @@
     async function deleteComment(commentId) {
       if (!confirm('댓글을 삭제하시겠습니까?')) return;
       const { error } = await sb.from('comments').delete().eq('id', commentId);
-      if (error) { showToast('삭제 실패: ' + error.message); return; }
+      if (error) {
+        console.error('[deleteComment] 삭제 실패:', error);
+        showToast('댓글 삭제에 실패했습니다: ' + error.message);
+        return;
+      }
       showToast('댓글이 삭제되었습니다.');
       await loadComments(activePostId);
     }
@@ -1834,9 +1876,109 @@
         </div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">미납자가 없습니다.</div>';
     }
 
+    // ── Polls ─────────────────────────────────────────────────────
+    function openPollModal() {
+      document.getElementById('pollQuestion').value = '';
+      document.getElementById('pollCloses').value = '';
+      document.getElementById('pollOptionsList').innerHTML = `
+        <input type="text" class="poll-opt-inp" placeholder="선택지 1" style="margin-bottom:6px;width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;">
+        <input type="text" class="poll-opt-inp" placeholder="선택지 2" style="margin-bottom:6px;width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;">`;
+      openModal('pollOverlay');
+      setTimeout(() => document.getElementById('pollQuestion').focus(), 100);
+    }
+
+    function addPollOption() {
+      const list = document.getElementById('pollOptionsList');
+      const count = list.querySelectorAll('.poll-opt-inp').length + 1;
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'poll-opt-inp';
+      inp.placeholder = `선택지 ${count}`;
+      inp.style.cssText = 'margin-bottom:6px;width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;display:block;';
+      list.appendChild(inp);
+      inp.focus();
+    }
+
+    async function submitPoll() {
+      const question = document.getElementById('pollQuestion').value.trim();
+      const options = [...document.querySelectorAll('.poll-opt-inp')]
+        .map(el => el.value.trim()).filter(Boolean);
+      const closesAt = document.getElementById('pollCloses').value || null;
+
+      if (!question) { showToast('투표 제목을 입력해 주세요.'); return; }
+      if (options.length < 2) { showToast('선택지를 2개 이상 입력해 주세요.'); return; }
+      if (!currentClub) { showToast('소속된 동아리가 없습니다.'); return; }
+
+      const payload = {
+        club_id: currentClub.id,
+        author_id: currentUser.id,
+        question,
+        options: options.map((text, i) => ({ id: String(i + 1), text })),
+        closes_at: closesAt || null,
+      };
+      console.log('[submitPoll] 전송 데이터:', payload);
+
+      const btn = document.querySelector('#pollOverlay .btn-red');
+      if (btn) { btn.disabled = true; btn.textContent = '등록 중...'; }
+
+      const { data, error } = await sb.from('polls').insert(payload).select('id').single();
+
+      if (btn) { btn.disabled = false; btn.textContent = '등록'; }
+
+      if (error) {
+        console.error('[submitPoll] 오류:', error);
+        showToast('투표 생성에 실패했습니다: ' + error.message);
+        return;
+      }
+
+      console.log('[submitPoll] 생성 성공, id:', data?.id);
+      state.polls.unshift({ id: data.id, question, options: payload.options, closesAt, votes: {} });
+      closeModal('pollOverlay');
+      renderPolls();
+      showToast('투표가 생성되었습니다!');
+    }
+
+    function renderPolls() {
+      const el = document.getElementById('pollList');
+      if (!state.polls?.length) {
+        el.innerHTML = '<div class="db-card" style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">등록된 투표가 없습니다.</div>';
+        return;
+      }
+      el.innerHTML = state.polls.map(p => `
+        <div class="db-card" style="padding:20px;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:700;margin-bottom:12px;">${esc(p.question)}</div>
+          ${p.options.map(o => `
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <button class="btn-ghost" style="flex:1;text-align:left;font-size:13px;" onclick="votePoll('${esc(p.id)}','${esc(o.id)}')">${esc(o.text)}</button>
+            </div>`).join('')}
+          ${p.closesAt ? `<div style="font-size:11px;color:var(--text-muted);margin-top:8px;">마감: ${esc(p.closesAt)}</div>` : ''}
+        </div>`).join('');
+    }
+
+    function votePoll(pollId, optionId) {
+      console.log('[votePoll] poll:', pollId, 'option:', optionId);
+      showToast('투표 기능은 준비 중입니다.');
+    }
+
     // ── Remainders ────────────────────────────────────────────────
-    function renderPolls() { document.getElementById('pollList').innerHTML = '<div class="db-card" style="padding:40px;text-align:center;color:#94a3b8;font-size:14px;">투표 기능은 준비 중입니다.</div>'; }
-    function renderMembers() { document.getElementById('memberList').innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">부원 목록입니다.</div>'; }
+    function renderMembers() {
+      const el = document.getElementById('memberList');
+      if (!state.members?.length) {
+        el.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">승인된 부원이 없습니다.</div>';
+        return;
+      }
+      const roleLabel = { president: '회장', officer: '임원', member: '부원', leave: '휴회', graduate: '졸업' };
+      const roleCls = { president: 'role-president', officer: 'role-officer', member: 'role-member', leave: 'role-leave', graduate: 'role-graduate' };
+      el.innerHTML = state.members.map(m => `
+        <div class="member-item">
+          <div class="member-avatar">${esc(m.name.charAt(0))}</div>
+          <div class="member-info">
+            <div class="member-name">${esc(m.name)}</div>
+            <div class="member-sub">${esc(m.dept)} · ${esc(m.studentId)} · ${esc(m.contact)}</div>
+          </div>
+          <span class="role-badge ${roleCls[m.role] ?? 'role-member'}">${roleLabel[m.role] ?? m.role}</span>
+        </div>`).join('');
+    }
     function renderJoinRequests() {
       const el = document.getElementById('joinList');
       if (!state.joinRequests?.length) {
@@ -1860,10 +2002,17 @@
     async function approveJoin(memberId) {
       const { error } = await sb.from('club_members')
         .update({ status: 'approved' }).eq('id', memberId);
-      if (error) { showToast('승인 처리에 실패했습니다.'); return; }
+      if (error) {
+        console.error('[approveJoin] club_members 업데이트 오류:', error);
+        showToast('승인 처리 중 오류가 발생했습니다.');
+        return;
+      }
       state.joinRequests = state.joinRequests.filter(r => r.id !== memberId);
       _updateJoinBadge();
       renderJoinRequests();
+      await loadMembers();
+      renderMembers();
+      document.getElementById('statMembers').textContent = state.members.length;
       showToast('승인되었습니다.');
     }
 
